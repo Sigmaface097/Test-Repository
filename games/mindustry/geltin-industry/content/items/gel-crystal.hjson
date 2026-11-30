@@ -1,0 +1,9 @@
+name: Гелевый кристалл
+description: Кристалл, выращенный из песка и угля. Основа для прозрачных сплавов.
+color: "7fe3ff"
+hardness: 1
+cost: 1.4
+explosiveness: 0
+flammability: 0
+radioactivity: 0
+buildable: true
