@@ -1,0 +1,39 @@
+type: flying
+name: Гелевый дрон
+description: Быстрый штурмовик на гелевой тяге. Пара импульсных пушек, двигатели светятся гелем.
+health: 300
+armor: 2
+speed: 2.1
+hitSize: 9
+rotateSpeed: 6
+flying: true
+engineSize: 2.5
+engineOffset: 7
+engineColorInner: "bff2ff"
+weapons: [
+    {
+        x: 6
+        y: -2
+        shootY: 6
+        reload: 14
+        rotate: true
+        mirror: true
+        shootSound: gel-drone-shot
+        bullet: {
+            damage: 9
+            speed: 4.2
+            width: 5
+            height: 9
+            lifetime: 34
+            frontColor: "d6f4ff"
+            backColor: "5ab6d8"
+            trailColor: "7fe3ff"
+            hitSound: gel-impact
+        }
+    }
+]
+requirements: {
+    block: gel-drone-factory
+    time: 420
+    requirements: [ gel-crystal/25 ]
+}

@@ -11,14 +11,19 @@
 
 | Папка | Что | Формат |
 |---|---|---|
-| [`geltin-industry`](geltin-industry/) | руда → печь → кристалл → пресс → металлическое стекло | HJSON |
+| [`geltin-industry`](geltin-industry/) | цепочка (руда → печь → пресс) + гелевая пушка 3×3, стена, дрон и его завод | HJSON + процедурные спрайты и OGG-звуки |
 
 ## Инструменты
 
 ```bash
 python3 tools/mindustry_lint.py games/mindustry/geltin-industry   # проверить мод
-python3 tools/gen_mindustry_sprites.py                            # перегенерировать спрайты
+python3 tools/gen_mindustry_sprites.py                            # перерисовать спрайты
+python3 tools/gen_mindustry_sounds.py                             # пересинтезировать звуки
 ```
+
+Линтер сверяет имена эффектов и звуков со списком `tools/mindustry_names.json`
+(267 эффектов Fx и 206 звуков, вытащенных из исходников v160.8), проверяет
+размеры спрайтов, ссылки на предметы и обязательные поля каждого типа контента.
 
 `tools/hjson_lite.py` — собственный парсер HJSON: python-библиотека `hjson`
 не понимает конструкцию `consumes: { items: [ sand/2, coal/1 ] }`, которую
