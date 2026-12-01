@@ -105,11 +105,37 @@ Python синтезирует WAV (шум + гармоники), C# грузит
 То есть добавлять надо не «новую картинку», а новый элемент перечисления `Type` + поведение
 в коде + запись в палитру.
 
+## Разведка №2: что видно из `--pack`
+
+**Детали описываются данными, а не только кодом.**
+
+- `GameData.GetPart(...)` и `GameData.PartNameToType(...)` — значит есть таблица «имя детали → тип».
+- `Contraption.AddRuntimePart(...)`, `m_enginesAmount`, `m_enginePowerFactor`,
+  `GetEnginePowerFactor()` — двигатели считаются отдельной группой, мощность агрегируется.
+- `PartCount { type, count }`, `PartPlacedEvent { partType, position }` — учёт деталей,
+  и лимит «999» живёт где-то рядом с этим.
+
+**Спрайты — атласные, а не отдельные картинки.**
+
+`SpriteData` содержит `id, name, materialId, selectionX/Y/Width/Height, pivotX/Y, UVx, UVy,
+width, height, atlasMaterialPath, uv`. То есть наша анимация — это набор прямоугольников
+в атласе. Значит: генерируем PNG-лист кадров → регистрируем материал и `SpriteData` на каждый
+кадр → `SpriteAnimation` переключает их по таймеру (`m_frame`, `m_timer`, `m_animations`).
+
+**Анимация и звук — те же механизмы, что у игры.**
+
+`SpriteAnimation.Play/PlayImmediately/Update`, `AudioManager.PlayLoopingEffect` /
+`SpawnCombinedLoopingEffect` (петля!), `EffectManager.CreateParticles` +
+`ParticleManager.CreateParticles` (частицы).
+
+Вывод: деталь можно собрать из существующих механизмов игры — не изобретать свои.
+
 ## Что нужно от тебя прямо сейчас
 
 ```bat
-python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --pack
+python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --parts
 ```
 
-`--pack` выводит разом ключевые типы с полями, методами и **значениями перечислений**.
-По этому выводу я узнаю номера `partType` и названия методов, которые надо подменить.
+Новый режим `--parts` выводит все типы со словом `Part` в имени с полями, методами
+и значениями перечислений. Именно там живут номера `partType`, параметры мощности и путь,
+которым деталь попадает в палитру редактора.

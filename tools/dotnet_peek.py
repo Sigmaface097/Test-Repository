@@ -85,19 +85,23 @@ ELEMENT_TYPES = {
 
 
 def _decode_constant(type_code: int, heap_item) -> str:
+    """Значение константы: первый байт записи — код элемента, дальше данные."""
     try:
-        raw = bytes(heap_item.value_bytes)
+        raw = bytes(heap_item.raw_data)
     except Exception:  # noqa: BLE001
         return "?"
-    if type_code == 0x0E:
-        return raw.decode("utf-16-le", "replace")
-    spec = ELEMENT_TYPES.get(type_code)
-    if not spec:
-        return raw.hex()
-    _, fmt, size = spec
-    if len(raw) < size:
+    if not raw:
         return "?"
-    value = struct.unpack(fmt, raw[:size])[0]
+    code, data = raw[0], raw[1:]
+    if code == 0x0E:
+        return data.decode("utf-16-le", "replace")
+    spec = ELEMENT_TYPES.get(code) or ELEMENT_TYPES.get(type_code)
+    if not spec:
+        return data.hex()
+    _, fmt, size = spec
+    if len(data) < size:
+        return "?"
+    value = struct.unpack(fmt, data[:size])[0]
     return f"{value:g}" if isinstance(value, float) else str(value)
 
 
@@ -212,6 +216,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="найти всё про детали, двигатели, звук, спрайты")
     parser.add_argument("--type", help="показать члены типа (по части имени)")
     parser.add_argument("--exact", action="store_true", help="для --type: имя типа целиком")
+    parser.add_argument("--parts", action="store_true",
+                        help="дамп всех типов про детали (Part*), с методами и полями")
     parser.add_argument("--pack", action="store_true",
                         help="дамп ключевых типов для мода с деталью (Type, LevelManager, SpriteData…)")
     parser.add_argument("--grep", help="фильтр по имени типа")
@@ -238,6 +244,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"строк с «{args.strings}»: {len(hits)}")
         for text in hits[:args.limit]:
             print(f"  {text[:110]}")
+        return 0
+
+    if args.parts:
+        constants = _field_constants(pe)
+        rows = [row for row in _types(pe) if "part" in str(row.TypeName).lower()]
+        if not rows:
+            print("типы со словом Part не найдены", file=sys.stderr)
+            return 1
+        for row in rows:
+            methods, fields = _members(row)
+            values = [f"{index.row.Name} = {constants[index.row_index]}"
+                      for index in row.FieldList
+                      if index.row is not None and index.row_index in constants]
+            print(f"=== {_full_name(row)}")
+            if values:
+                print("  значения: " + ", ".join(values[:60]))
+            if fields:
+                print("  поля:     " + ", ".join(fields[:24]))
+            if methods:
+                print("  методы:   " + ", ".join(methods[:30]))
         return 0
 
     if args.pack:
