@@ -29,6 +29,49 @@ IMAGE_KEYS = {
     "chargeeffectimage_zoomedout",
 }
 EFFECT_KEYFRAME = re.compile(r"name:\s*([A-Za-z0-9_]+)")
+
+# официальный список ключей по разделам (A…U) из справочника API
+KEYS_FILE = Path(__file__).with_name("rw_keys.json")
+SECTION_MAP = [
+    (r"^core$", "A"), (r"^canBuild_", "B"), (r"^graphics$", "C"), (r"^attack$", "D"),
+    (r"^turret", "E"), (r"^projectile", "F"), (r"^movement$", "G"), (r"^ai$", "H"),
+    (r"^(leg|arm)_", "I"), (r"^attachment", "J"), (r"^effect", "K"), (r"^animation", "L"),
+    (r"^(action|hiddenAction)", "M"), (r"^placementRule", "N"), (r"^global_resource", "O"),
+    (r"^resource", "P"), (r"^decal", "Q"), (r"^template", "R"), (r"^comment", "S"),
+    (r"^mod$", "T"), (r"^music$", "U"),
+]
+# поля, без которых игра отказывается читать секцию
+REQUIRED = {"turret": ("x", "y"), "arm": ("x", "y"), "leg": ("x", "y")}
+
+
+def load_key_table() -> dict[str, list[re.Pattern]]:
+    if not KEYS_FILE.is_file():
+        return {}
+    raw = json.loads(KEYS_FILE.read_text(encoding="utf-8"))
+    table: dict[str, list[re.Pattern]] = {}
+    for letter, items in raw.items():
+        patterns = []
+        for item in items:
+            expr = re.escape(item)
+            expr = expr.replace(r"\#", "[A-Za-z0-9_]*")
+            expr = expr.replace(r"\[time\]", "[0-9.]+s?")
+            expr = expr.replace(r"\[language\]", "[A-Za-z_]+")
+            expr = expr.replace(r"\[animationkey\]", "[A-Za-z0-9_]+")
+            expr = expr.replace(r"\[actionkey\]", "[A-Za-z0-9_]+")
+            expr = expr.replace("TYPE", "[A-Za-z0-9_]+")
+            patterns.append(re.compile("^" + expr + "$", re.I))
+        table[letter] = patterns
+    return table
+
+
+KEY_TABLE = load_key_table()
+
+
+def section_letter(name: str) -> str | None:
+    for pattern, letter in SECTION_MAP:
+        if re.search(pattern, name):
+            return letter
+    return None
 SOUND_KEYS_PREFIX = ("sound", "shoot_sound", "alsoPlaySound", "hitSound")
 SPECIAL_VALUES = {"AUTO", "NONE", "SHARED", "ROOT", "true", "false", ""}
 
@@ -189,6 +232,34 @@ def check_mod(root: Path) -> dict:
                     problems.append(
                         f"{rel}: в [{section}] {picture} не делится на {frames} кадров"
                     )
+        # сверка ключей с официальным справочником
+        for section, values in sections.items():
+            letter = section_letter(section)
+            if letter is None or letter not in KEY_TABLE:
+                continue
+            for key in values:
+                if not any(pattern.match(key) for pattern in KEY_TABLE[letter]):
+                    problems.append(
+                        f"{rel}: [{section}] ключа «{key}» нет в справочнике "
+                        f"(раздел {letter}) — игра может не загрузить юнит"
+                    )
+
+        # обязательные поля
+        for section, values in sections.items():
+            for prefix, required in REQUIRED.items():
+                if not section.startswith(prefix + "_"):
+                    continue
+                for key in required:
+                    if key not in values:
+                        problems.append(
+                            f"{rel}: в [{section}] нет обязательного поля {key}"
+                        )
+                if "copyFrom" in values:
+                    notes.append(
+                        f"{rel}: [{section}] использует copyFrom — он не подставляет "
+                        f"обязательные поля, лучше выписать значения целиком"
+                    )
+
         # известные ключи секций [arm_*]/[leg_*] — остальные игра может не понять
         limb_keys = {
             "x", "y", "alpha", "copyfrom", "attach_x", "attach_y", "rotatespeed",

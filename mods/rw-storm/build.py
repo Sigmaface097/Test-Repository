@@ -776,16 +776,19 @@ def write_wav(path: Path, samples: np.ndarray) -> None:
 # ------------------------------------------------------- справка по ногам
 
 def leg_block(index: int, foot_x: float, foot_y: float, attach_x: float, attach_y: float,
-              end_dir: float, copy_from: int | None = None) -> str:
-    if copy_from is not None:
-        return (f"[leg_{index}]\nx: {foot_x}\ny: {foot_y}\n"
-                f"attach_x: {attach_x}\nattach_y: {attach_y}\ncopyFrom: {copy_from}\n")
+              end_dir: float) -> str:
+    """Секция ноги целиком: copyFrom в игре не подставляет обязательные поля."""
     return (f"[leg_{index}]\nx: {foot_x}\ny: {foot_y}\n"
             f"attach_x: {attach_x}\nattach_y: {attach_y}\n"
             f"endDirOffset: {end_dir}\nmoveSpeed: 2.2\nheightSpeed: 1.1\n"
             f"moveWarmUp: 0.12\nholdDisMin: 9\nholdDisMax: 26\nrotateSpeed: 3\n"
             f"image_foot: storm_foot.png\nimage_leg: storm_shin.png\n"
             f"image_end_teamColors: false\n")
+
+
+def arm_block(index: int, x: float, y: float, image: str) -> str:
+    return (f"[arm_{index}]\nx: {x}\ny: {y}\n"
+            f"image_end: {image}\ndrawOverBody: true\n")
 
 
 # --------------------------------------------------------------------- ini
@@ -797,9 +800,7 @@ INI = """\
 [core]
 name: stormWalker
 displayText: ГРОЗА-7
-displayText_en: STORM-7
 displayDescription: -Тяжёлая осадная платформа на четырёх опорах\\n -Пушки: 150 урона + 95 по площади\\n -Секретное оружие: две выдвижные лазерные турели\\n -Лазеры жгут на 240 и требуют энергии\\n -Медленная, но почти неубиваемая
-displayDescription_en: -Heavy four-legged siege platform\\n -Cannons: 150 damage + 95 splash\\n -Secret weapon: two retractable laser turrets\\n -Lasers hit for 240 and drain energy\\n -Slow, but nearly unkillable
 class: CustomUnitMetadata
 price: 5200
 maxHp: 5400
@@ -836,7 +837,6 @@ image_shadow: AUTO
 shadowOffsetX: 4
 shadowOffsetY: 4
 scaleImagesTo: 74
-scaleTurretImagesTo: 44
 # анимации описаны секциями [animation_idle]/[animation_moving]:
 # старые animation_*_start/end здесь задавать нельзя, игра ругается
 movementEffect: CUSTOM:stormDust
@@ -872,37 +872,9 @@ recoilOutTime: 6
 recoilReturnTime: 16
 canShoot: true
 
-[turret_2]
-x: -34
-y: 0
-invisible: true
-idleDir: 270
-projectile: 2
-altProjectile: 3
-altProjectileCondition: if not self.energy(greaterThan=40)
-energyUsage: 34
-turnSpeed: 5
-turnSpeedAcceleration: 3
-warmup: 0.45s
-warmupCallDownRate: 1.6
-barrelX: -34
-barrelY: -6
-barrelHeight: 6
-chargeEffectImage: fx_laser_charge_single.png
-warmupStartEffect: CUSTOM:laserCharge
-shoot_sound: storm_laser.wav
-shoot_sound_vol: 0.45
-shoot_light: #66CCFFFF
-onShoot_playAnimation: laserKick
-canShoot: true
-limitingAngle: 200
+{turret2}
 
-[turret_3]
-copyFrom: 2
-x: 34
-barrelX: 34
-barrelY: -6
-
+{turret3}
 [projectile_1]
 directDamage: 150
 areaDamage: 95
@@ -1054,26 +1026,7 @@ scaleTo: 0.6
 priority: high
 
 {legs}
-[arm_1]
-x: -30
-y: -2
-image_end: storm_hatch.png
-drawOverBody: true
-
-[arm_2]
-copyFrom: 1
-x: 30
-
-[arm_3]
-x: -26
-y: 2
-image_end: storm_laser_pod.png
-drawOverBody: true
-
-[arm_4]
-copyFrom: 3
-x: 26
-
+{arms}
 [animation_idle]
 onActions: idle
 pingPong: true
@@ -1361,15 +1314,25 @@ def main() -> int:
 
     legs = "".join([
         leg_block(1, -46, 30, -30, 8, -12),
-        leg_block(2, 46, 30, 30, 8, 12, copy_from=1),
+        leg_block(2, 46, 30, 30, 8, 12),
         leg_block(3, -42, -28, -28, -12, -20),
-        leg_block(4, 42, -28, 28, -12, 20, copy_from=3),
+        leg_block(4, 42, -28, 28, -12, 20),
     ])
+
+    arms = "".join([
+        arm_block(1, -30, -2, "storm_hatch.png"),
+        arm_block(2, 30, -2, "storm_hatch.png"),
+        arm_block(3, -26, 2, "storm_laser_pod.png"),
+        arm_block(4, 26, 2, "storm_laser_pod.png"),
+    ])
+    turret2 = TURRET_LASER.format(index=2, x=-34, barrel_x=-34)
+    turret3 = TURRET_LASER.format(index=3, x=34, barrel_x=34)
 
     (UNIT_DIR / "storm.ini").write_text(
         INI.format(total_frames=frames["total_frames"], frame=FRAME,
                    idle_end=frames["idle_end"], move_start=frames["move_start"],
-                   move_end=frames["move_end"], legs=legs,
+                   move_end=frames["move_end"], legs=legs, arms=arms,
+                   turret2=turret2, turret3=turret3,
                    ai="buildPriority: 0.05"),
         encoding="utf-8",
     )
@@ -1382,6 +1345,33 @@ def main() -> int:
     for name in files:
         print(f"  {name}")
     return 0
+
+
+TURRET_LASER = """[turret_{index}]
+x: {x}
+y: 0
+invisible: true
+idleDir: 270
+projectile: 2
+altProjectile: 3
+altProjectileCondition: if not self.energy(greaterThan=40)
+energyUsage: 34
+turnSpeed: 5
+turnSpeedAcceleration: 3
+warmup: 0.45s
+warmupCallDownRate: 1.6
+barrelX: {barrel_x}
+barrelY: -6
+barrelHeight: 6
+chargeEffectImage: fx_laser_charge_single.png
+warmupStartEffect: CUSTOM:laserCharge
+shoot_sound: storm_laser.wav
+shoot_sound_vol: 0.45
+shoot_light: #66CCFFFF
+onShoot_playAnimation: laserKick
+canShoot: true
+limitingAngle: 200
+"""
 
 
 MOD_INFO = """\
