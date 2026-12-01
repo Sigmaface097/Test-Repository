@@ -2,6 +2,9 @@
 
 План работ и правила. Игра: Rovio, Unity, ПК-версия (последняя — 1.5.1, продажи прекращены).
 
+> **Установка уже изучена:** Unity 4.2.1f4, Mono, без StreamingAssets — см.
+> [`install-profile.md`](install-profile.md). Это определяет всю стратегию моддинга.
+>
 > **Запутался в порядке действий?** Открой [`START-HERE.md`](START-HERE.md) — там пошагово:
 > установка → проверка → отчёт → мод. Один инструмент, одна последовательность.
 
@@ -170,6 +173,7 @@ python tools/bp_assets.py text-set resources.assets level_1 level_1.json --out m
 |---|---|---|
 | `tools/bp_assets.py report` | отчёт по установке: Unity, Mono/IL2CPP, бандлы | нет |
 | `tools/bp_assets.py scan` | обзор файлов, версия Unity | нет |
+| `tools/bp_assets.py summary` | сводка: классы объектов и имена | да |
 | `tools/bp_assets.py list` | объекты внутри файла | да |
 | `tools/bp_assets.py extract` | выгрузка содержимого | да |
 | `tools/bp_assets.py dump` | дамп структуры объекта в JSON | да |

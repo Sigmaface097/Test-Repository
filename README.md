@@ -9,6 +9,7 @@ games/
   bad-piggies/          # Bad Piggies: моддинг с нуля, без Unity Editor
     START-HERE.md       # пошаговый порядок действий — начинать отсюда
     capabilities.md     # что можно сделать программно, а где нужен редактор
+    install-profile.md  # профиль установки: Unity 4.2, Mono, без бандлов
 tools/
   bp_assets.py          # отчёт по установке, чтение/правка/пересборка ассетов Unity
   setup.bat             # установка зависимостей в один клик (Windows)

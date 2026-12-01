@@ -14,6 +14,9 @@ Unity нужен только в одном случае — собрать со
   # что вообще лежит в папке игры (только stdlib, ничего не пишет)
   python tools/bp_assets.py scan "C:\\Program Files\\Bad Piggies\\BadPiggies_Data"
 
+  # сводка: что вообще внутри файла (короткий вывод)
+  python tools/bp_assets.py summary resources.assets
+
   # список объектов внутри одного файла
   python tools/bp_assets.py list resources.assets
 
@@ -279,8 +282,14 @@ def collect_report(root: Path) -> dict:
 
     for pattern, key in (("*.assets", "asset_files"), ("level*", "level_files")):
         for f in sorted(data_dir.glob(pattern)):
-            report[key].append({"name": f.name, "size_mb": round(f.stat().st_size / 1048576, 2),
-                                "sha256": sha256(f)})
+            entry = {"name": f.name, "size_mb": round(f.stat().st_size / 1048576, 2),
+                     "sha256": sha256(f)}
+            try:
+                with f.open("rb") as fh:
+                    entry["format_version"] = read_serialized_header(fh.read(4096))["format_version"]
+            except Exception:  # noqa: BLE001 - не наш формат, не страшно
+                entry["format_version"] = None
+            report[key].append(entry)
 
     everything = [p for p in data_dir.rglob("*") if p.is_file()]
     everything.sort(key=lambda p: p.stat().st_size, reverse=True)
@@ -318,7 +327,8 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     print(f"*.assets:        {len(report['asset_files'])} файлов")
     for item in report["asset_files"]:
-        print(f"    {item['name']}  {item['size_mb']} МБ  {item['sha256'][:16]}…")
+        fmt = f"v{item['format_version']}" if item.get("format_version") else "v?"
+        print(f"    {item['name']}  {item['size_mb']} МБ  формат {fmt}  {item['sha256'][:16]}…")
 
     if report["level_files"]:
         names = ", ".join(x["name"] for x in report["level_files"][:6])
@@ -443,6 +453,39 @@ def cmd_list(args: argparse.Namespace) -> int:
     for r in rows:
         print(f"{r['path_id']:>8}  {r['type'][:26]:26} {r['size']:>9}  {r['name'] or ''}")
     print(f"\nвсего объектов: {len(rows)}")
+    return 0
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    """Компактная сводка по файлу: что за объекты и сколько их."""
+    env = _load(args.file)
+    groups: dict[str, dict] = {}
+    total = 0
+    for obj in env.objects:
+        total += 1
+        try:
+            name = obj.peek_name()
+        except Exception:  # noqa: BLE001 - у части классов имени нет
+            name = None
+        group = groups.setdefault(obj.type.name, {"count": 0, "names": []})
+        group["count"] += 1
+        if name and len(group["names"]) < args.names:
+            group["names"].append(str(name))
+
+    rows = sorted(groups.items(), key=lambda item: -item[1]["count"])
+    if args.json:
+        print(json.dumps({"objects": total, "types": {
+            name: data for name, data in rows}}, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"файл:      {args.file}")
+    print(f"объектов:  {total},  типов: {len(rows)}")
+    print()
+    print(f"{'класс':28} {'штук':>6}  примеры имён")
+    print("-" * 88)
+    for name, data in rows:
+        samples = ", ".join(data["names"][:args.names])
+        print(f"{name[:28]:28} {data['count']:>6}  {samples[:52]}")
     return 0
 
 
@@ -592,6 +635,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("file")
     p.add_argument("--json", action="store_true", help="машинный вывод")
     p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("summary", help="сводка: какие объекты и сколько (компактно)")
+    p.add_argument("file")
+    p.add_argument("--names", type=int, default=3, help="сколько примеров имён показывать (по умолчанию 3)")
+    p.add_argument("--json", action="store_true", help="машинный вывод")
+    p.set_defaults(func=cmd_summary)
 
     p = sub.add_parser("extract", help="выгрузить содержимое в папку")
     p.add_argument("file")

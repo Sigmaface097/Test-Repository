@@ -75,7 +75,20 @@ python tools\bp_assets.py report "C:\Program Files\Bad Piggies"
 
 ---
 
-## Шаг 5. Я говорю, что править
+## Шаг 5. Заглянуть внутрь контента
+
+Сводка по файлу (короткий вывод — что за объекты и сколько):
+
+```bat
+python tools\bp_assets.py summary "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\resources.assets"
+python tools\bp_assets.py summary "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\level0"
+```
+
+Вывод обоих — прислать. Если падает с трейсбеком, тоже присылай целиком.
+
+---
+
+## Шаг 6. Я говорю, что править
 
 По отчёту выбирается конкретная цель: уровень, текстура, звук или код.
 Дальше идут команды `list` → `dump` → правка → `text-set`/аналог, и проверка запуском игры.
@@ -89,7 +102,8 @@ python tools\bp_assets.py report "C:\Program Files\Bad Piggies"
 | `doctor` | нет | проверяет, всё ли установлено |
 | `report "<папка игры>"` | нет | версия Unity, Mono/IL2CPP, файлы |
 | `scan "<папка>"` | нет | список ассетов и бандлов |
-| `list <файл>` | да | объекты внутри файла |
+| `summary <файл>` | да | сводка по классам объектов |
+| `list <файл>` | да | все объекты внутри файла |
 | `extract <файл> <папка>` | да | выгрузить содержимое |
 | `dump <файл> --name X` | да | структура объекта в JSON |
 | `text-get <файл> X` | да | прочитать текст |
