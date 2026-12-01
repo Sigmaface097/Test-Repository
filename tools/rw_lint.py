@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Проверка мода Rusted Warfare до запуска игры.
+
+Ловит самые обидные ошибки: опечатки в путях к спрайтам и звукам, отсутствующие
+файлы, несовпадение кадров анимации с шириной картинки, забытый `[core]name`.
+
+    python tools/rw_lint.py mods/rw-storm
+    python tools/rw_lint.py mods/rw-storm --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover
+    Image = None
+
+# ключи, значения которых — имя файла в папке юнита
+IMAGE_KEYS = {
+    "image", "image_wreak", "image_turret", "image_shield", "image_back",
+    "image_shadow", "icon_build", "icon_zoomed_out",
+    "chargeeffectimage", "image_end", "image_foot", "image_leg", "image_middle",
+    "chargeeffectimage_zoomedout",
+}
+EFFECT_KEYFRAME = re.compile(r"name:\s*([A-Za-z0-9_]+)")
+SOUND_KEYS_PREFIX = ("sound", "shoot_sound", "alsoPlaySound", "hitSound")
+SPECIAL_VALUES = {"AUTO", "NONE", "SHARED", "ROOT", "true", "false", ""}
+
+
+def parse_ini(path: Path) -> dict[str, dict[str, str]]:
+    sections: dict[str, dict[str, str]] = {}
+    current: dict[str, str] | None = None
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("//"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            name = line[1:-1].strip()
+            current = sections.setdefault(name, {})
+            continue
+        if current is None or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        current[key.strip()] = value.strip()
+    return sections
+
+
+def image_size(path: Path) -> tuple[int, int] | None:
+    if Image is None:
+        return None
+    try:
+        with Image.open(path) as handle:
+            return handle.size
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_mod(root: Path) -> dict:
+    problems: list[str] = []
+    notes: list[str] = []
+    units: list[str] = []
+    ini_files = sorted(root.rglob("*.ini"))
+
+    if not ini_files:
+        problems.append("в моде нет ни одного .ini")
+    if not (root / "mod-info.txt").is_file():
+        problems.append("нет mod-info.txt — игра не покажет название мода")
+    else:
+        info = (root / "mod-info.txt").read_text(encoding="utf-8", errors="replace")
+        if "[mod]" not in info:
+            problems.append("в mod-info.txt нет секции [mod]")
+        if "title:" not in info:
+            problems.append("в mod-info.txt нет строки title:")
+
+    for ini in ini_files:
+        rel = ini.relative_to(root)
+        sections = parse_ini(ini)
+        folder = ini.parent
+
+        core = sections.get("core")
+        if core is None:
+            problems.append(f"{rel}: нет секции [core]")
+        else:
+            if "name" not in core:
+                problems.append(f"{rel}: в [core] нет name")
+            elif core["name"] in units:
+                problems.append(f"{rel}: имя юнита {core['name']} уже занято")
+            else:
+                units.append(core["name"])
+
+        # все файлы, на которые ссылается ini
+        referenced: set[str] = set()
+        for section, values in sections.items():
+            for key, value in values.items():
+                lowered = key.lower()
+                if lowered in IMAGE_KEYS or lowered.startswith("image"):
+                    referenced.add(value)
+                elif (lowered.startswith(SOUND_KEYS_PREFIX) or lowered.endswith("_sound")) \
+                        and not lowered.endswith("_vol"):
+                    for piece in value.split(","):
+                        referenced.add(piece.split(":")[0].strip())
+                elif lowered in {"effectoncreate", "explodeeffect", "movementeffect",
+                                 "effectondeath", "effectondeathgroundcollosion"}:
+                    for piece in value.split(","):
+                        token = piece.strip().replace("CUSTOM:", "")
+                        token = token.split("*")[0].strip()
+                        if not token:
+                            continue
+                        expected = f"effect_{token}"
+                        if expected not in sections:
+                            problems.append(
+                                f"{rel}: ссылка на эффект {token} из [{section}], "
+                                f"но секции [{expected}] нет"
+                            )
+
+        for value in referenced:
+            if value in SPECIAL_VALUES or not value:
+                continue
+            if re.fullmatch(r"[-+]?\d*\.?\d+", value):
+                continue  # это число, а не файл (например, громкость)
+            if ":" in value:
+                continue
+            if value.startswith("ROOT:") or value.startswith("SHARED:"):
+                continue
+            if re.match(r"^[a-z]+$", value) and "." not in value:
+                continue  # встроенный ассет игры по имени, например tank_firing
+            candidate = folder / value
+            if not candidate.is_file():
+                problems.append(f"{rel}: нет файла {value} (ссылка из {rel.name})")
+
+        # имена эффектов в ключевых кадрах анимаций
+        for section, values in sections.items():
+            if not section.startswith("animation"):
+                continue
+            for key, value in values.items():
+                if not key.startswith("effect"):
+                    continue
+                match = EFFECT_KEYFRAME.search(value)
+                if match and f"effect_{match.group(1)}" not in sections:
+                    problems.append(
+                        f"{rel}: [{section}] {key} вызывает эффект {match.group(1)}, "
+                        f"но секции [effect_{match.group(1)}] нет"
+                    )
+
+        # кадры против ширины картинки
+        graphics = sections.get("graphics", {})
+        total = graphics.get("total_frames")
+        image_name = graphics.get("image")
+        if total and image_name and (folder / image_name).is_file():
+            try:
+                count = int(total)
+            except ValueError:
+                problems.append(f"{rel}: total_frames не число ({total})")
+                count = 0
+            size = image_size(folder / image_name)
+            if count and size:
+                width, height = size
+                if width % count != 0:
+                    problems.append(
+                        f"{rel}: {image_name} шириной {width}px не делится на {count} кадров"
+                    )
+                declared = graphics.get("frame_width")
+                if declared and int(declared) != width // count:
+                    problems.append(
+                        f"{rel}: frame_width={declared}, а по картинке {width // count}"
+                    )
+        for section, values in sections.items():
+            frames = values.get("total_frames")
+            picture = values.get("image")
+            if frames and picture and section.startswith("effect") and (folder / picture).is_file():
+                size = image_size(folder / picture)
+                if size and size[0] % int(frames) != 0:
+                    problems.append(
+                        f"{rel}: в [{section}] {picture} не делится на {frames} кадров"
+                    )
+        # анимации не должны выходить за пределы кадров
+        if total:
+            for key in ("animation_idle_end", "animation_moving_end"):
+                value = graphics.get(key)
+                if value and int(value) >= int(total):
+                    problems.append(f"{rel}: {key}={value} выходит за total_frames={total}")
+
+    # файлы, на которые никто не ссылается
+    used = set()
+    for ini in ini_files:
+        text = ini.read_text(encoding="utf-8", errors="replace")
+        used.update(re.findall(r"[A-Za-z0-9_.\-]+\.(?:png|wav|ogg)", text))
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and path.suffix in {".png", ".wav", ".ogg"}:
+            if path.name not in used and path.name not in {"preview.png", "thumb.png"}:
+                notes.append(f"{path.relative_to(root)} нигде не используется")
+
+    return {
+        "mod": str(root),
+        "units": units,
+        "ini": [str(path.relative_to(root)) for path in ini_files],
+        "problems": problems,
+        "notes": sorted(set(notes)),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Проверка мода Rusted Warfare")
+    parser.add_argument("path")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    root = Path(args.path)
+    if not root.is_dir():
+        print(f"нет папки: {root}", file=sys.stderr)
+        return 2
+
+    report = check_mod(root)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if not report["problems"] else 1
+
+    print(f"мод:    {report['mod']}")
+    print(f"юнитов: {len(report['units'])}  ({', '.join(report['units']) or '—'})")
+    print(f".ini:   {len(report['ini'])}")
+    if report["notes"]:
+        print("\nна заметку:")
+        for note in report["notes"][:10]:
+            print(f"  · {note}")
+    print()
+    if report["problems"]:
+        print(f"проблем: {len(report['problems'])}")
+        for problem in report["problems"]:
+            print(f"  ✗ {problem}")
+        return 1
+    print("проблем нет — мод выглядит целым")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
