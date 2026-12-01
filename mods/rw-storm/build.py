@@ -837,13 +837,8 @@ shadowOffsetX: 4
 shadowOffsetY: 4
 scaleImagesTo: 74
 scaleTurretImagesTo: 44
-animation_idle_start: 0
-animation_idle_end: {idle_end}
-animation_idle_speed: 10
-animation_idle_pingPong: true
-animation_moving_start: {move_start}
-animation_moving_end: {move_end}
-animation_moving_speed: 6
+# анимации описаны секциями [animation_idle]/[animation_moving]:
+# старые animation_*_start/end здесь задавать нельзя, игра ругается
 movementEffect: CUSTOM:stormDust
 movementEffectRate: 0.22
 dustEffect: false
@@ -1021,7 +1016,6 @@ animateFrameSpeed: 1.0
 scaleFrom: 0.6
 scaleTo: 1.0
 priority: high
-shoot_light: #66CCFFAA
 
 [effect_laserMuzzle]
 life: 14

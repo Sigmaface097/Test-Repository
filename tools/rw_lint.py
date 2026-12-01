@@ -179,6 +179,23 @@ def check_mod(root: Path) -> dict:
                     problems.append(
                         f"{rel}: в [{section}] {picture} не делится на {frames} кадров"
                     )
+        # конфликт двух синтаксисов анимации: старый (graphics) и новый (секции)
+        reported: set[str] = set()
+        for key in graphics:
+            match = re.fullmatch(r"animation_([a-zA-Z]+)_(start|end|speed|pingPong)", key)
+            if not match:
+                continue
+            action = match.group(1)
+            if action in reported:
+                continue
+            if f"animation_{action}" in sections:
+                reported.add(action)
+                problems.append(
+                    f"{rel}: анимация «{action}» задана дважды — ключом {key} в [graphics] "
+                    f"и секцией [animation_{action}]. Игра такое не грузит: оставь "
+                    f"что-то одно"
+                )
+
         # анимации не должны выходить за пределы кадров
         if total:
             for key in ("animation_idle_end", "animation_moving_end"):
