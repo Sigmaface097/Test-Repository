@@ -74,6 +74,48 @@ def _full_name(row) -> str:
     return f"{namespace}.{name}" if namespace else name
 
 
+ELEMENT_TYPES = {
+    0x02: ("bool", "<?", 1), 0x03: ("char", "<H", 2),
+    0x04: ("i1", "<b", 1), 0x05: ("u1", "<B", 1),
+    0x06: ("i2", "<h", 2), 0x07: ("u2", "<H", 2),
+    0x08: ("i4", "<i", 4), 0x09: ("u4", "<I", 4),
+    0x0A: ("i8", "<q", 8), 0x0B: ("u8", "<Q", 8),
+    0x0C: ("r4", "<f", 4), 0x0D: ("r8", "<d", 8),
+}
+
+
+def _decode_constant(type_code: int, heap_item) -> str:
+    try:
+        raw = bytes(heap_item.value_bytes)
+    except Exception:  # noqa: BLE001
+        return "?"
+    if type_code == 0x0E:
+        return raw.decode("utf-16-le", "replace")
+    spec = ELEMENT_TYPES.get(type_code)
+    if not spec:
+        return raw.hex()
+    _, fmt, size = spec
+    if len(raw) < size:
+        return "?"
+    value = struct.unpack(fmt, raw[:size])[0]
+    return f"{value:g}" if isinstance(value, float) else str(value)
+
+
+def _field_constants(pe) -> dict[int, str]:
+    """Значения литеральных полей (константы enum) по индексу строки Field."""
+    result: dict[int, str] = {}
+    try:
+        for row in pe.net.mdtables.Constant.rows:
+            parent = row.Parent
+            table = getattr(parent, "table", None)
+            if table is None or getattr(table, "name", "") != "Field":
+                continue
+            result[parent.row_index] = _decode_constant(int(row.Type), row.Value)
+    except Exception:  # noqa: BLE001
+        return result
+    return result
+
+
 def _user_strings(pe) -> list[str]:
     """Разбор кучи #US: length-prefixed UTF-16 строки."""
     try:
@@ -169,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hunt", action="store_true",
                         help="найти всё про детали, двигатели, звук, спрайты")
     parser.add_argument("--type", help="показать члены типа (по части имени)")
+    parser.add_argument("--exact", action="store_true", help="для --type: имя типа целиком")
+    parser.add_argument("--pack", action="store_true",
+                        help="дамп ключевых типов для мода с деталью (Type, LevelManager, SpriteData…)")
     parser.add_argument("--grep", help="фильтр по имени типа")
     parser.add_argument("--strings", help="поиск по строковым литералам")
     parser.add_argument("--limit", type=int, default=60, help="максимум строк в выводе")
@@ -195,19 +240,61 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {text[:110]}")
         return 0
 
+    if args.pack:
+        names = ["Type", "LevelManager", "GameData", "PartCount", "PartPlacedEvent",
+                 "SpriteData", "SpriteAnimation", "AudioManager", "EffectManager",
+                 "ParticleManager", "Contraption"]
+        constants = _field_constants(pe)
+        shown = 0
+        for name in names:
+            for row in _types(pe):
+                if str(row.TypeName) != name:
+                    continue
+                methods, fields = _members(row)
+                values = [f"{index.row.Name} = {constants[index.row_index]}"
+                          for index in row.FieldList
+                          if index.row is not None and index.row_index in constants]
+                print(f"=== {_full_name(row)}")
+                if values:
+                    print("  значения: " + ", ".join(values[:40]))
+                if fields:
+                    print("  поля:     " + ", ".join(fields[:20]))
+                if methods:
+                    print("  методы:   " + ", ".join(methods[:30]))
+                shown += 1
+        if not shown:
+            print("ни один из ожидаемых типов не найден — пришли вывод --hunt", file=sys.stderr)
+            return 1
+        return 0
+
     if args.type:
         needle = args.type.lower()
-        matched = [row for row in _types(pe) if needle in _full_name(row).lower()]
+        if args.exact:
+            matched = [row for row in _types(pe) if str(row.TypeName).lower() == needle]
+        else:
+            matched = [row for row in _types(pe) if needle in _full_name(row).lower()]
         if not matched:
             print(f"типы с «{args.type}» не найдены", file=sys.stderr)
             return 1
+        constants = _field_constants(pe)
         for row in matched[:args.limit]:
-            methods, fields = _members(row)
             print(f"=== {_full_name(row)}")
-            if fields:
-                print("  поля:   " + ", ".join(fields[:24]))
+            values = []
+            for index in row.FieldList:
+                field_row = index.row
+                if field_row is None:
+                    continue
+                value = constants.get(index.row_index)
+                if value is not None:
+                    values.append(f"{field_row.Name} = {value}")
+            if values:
+                print("  значения: " + ", ".join(values[:40]))
+            methods, fields = _members(row)
+            plain_fields = [f for f in fields if f not in {v.split(" = ")[0] for v in values}]
+            if plain_fields:
+                print("  поля:     " + ", ".join(plain_fields[:24]))
             if methods:
-                print("  методы: " + ", ".join(methods[:24]))
+                print("  методы:   " + ", ".join(methods[:30]))
         return 0
 
     if args.hunt:

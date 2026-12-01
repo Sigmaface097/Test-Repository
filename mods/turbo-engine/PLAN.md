@@ -87,17 +87,29 @@ Python синтезирует WAV (шум + гармоники), C# грузит
 - **Сохранения и профиль** могут кэшировать список деталей — если деталь не видна, чистим кэш.
 - **Каждый этап = запуск игры.** Игру в песочнице не запустить, проверяет пользователь.
 
+## Разведка выполнена: что известно
+
+`Assembly-CSharp.dll`: 630 типов, **.NET 2.0** (Mono 2.x, Unity 4.2). Найдены все нужные узлы:
+
+| Тип | Зачем он нам |
+|---|---|
+| `Type` | судя по полям — перечисление типов деталей (Contraption, Engine, Rocket) |
+| `LevelManager` | уровень: детали, звук, анимации, текстуры — центральный класс |
+| `GameData` | общее состояние: анимации, звук, детали, песочница |
+| `PartCount`, `PartPlacedEvent`, `PartRemovedEvent` | учёт и лимиты деталей — здесь живёт «999 штук» |
+| `SpriteData`, `SpriteAnimation`, `RuntimeSpriteDatabase`, `UnmanagedSprite` | спрайты и анимации — сюда встраиваются наши кадры |
+| `AudioManager`, `AudioMaterial`, `CombinedLoopingEffect` | звук — сюда наш WAV |
+| `EffectManager`, `ParticleManager` | эффекты — сюда выхлоп |
+| `Contraption` | конструкция как набор деталей |
+
+То есть добавлять надо не «новую картинку», а новый элемент перечисления `Type` + поведение
+в коде + запись в палитру.
+
 ## Что нужно от тебя прямо сейчас
 
 ```bat
-python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --hunt
+python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --pack
 ```
 
-и, если `--hunt` покажет двигатели, дополнительно:
-
-```bat
-python tools\dotnet_peek.py "<...>\Assembly-CSharp.dll" --type Motor
-python tools\dotnet_peek.py "<...>\Assembly-CSharp.dll" --strings part
-```
-
-Вывод этих команд определяет названия классов, а значит и весь код мода.
+`--pack` выводит разом ключевые типы с полями, методами и **значениями перечислений**.
+По этому выводу я узнаю номера `partType` и названия методов, которые надо подменить.
