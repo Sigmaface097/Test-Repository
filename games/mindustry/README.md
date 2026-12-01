@@ -12,6 +12,7 @@
 | Папка | Что | Формат |
 |---|---|---|
 | [`geltin-industry`](geltin-industry/) | цепочка (руда → печь → пресс) + гелевая пушка 3×3, стена, дрон и его завод | HJSON + процедурные спрайты и OGG-звуки |
+| [`schematics`](schematics/) | готовые схемы `.msch` для выживания: оборона и производство | бинарный формат, генерируется кодом |
 
 ## Инструменты
 
@@ -19,6 +20,7 @@
 python3 tools/mindustry_lint.py games/mindustry/geltin-industry   # проверить мод
 python3 tools/gen_mindustry_sprites.py                            # перерисовать спрайты
 python3 tools/gen_mindustry_sounds.py                             # пересинтезировать звуки
+python3 tools/gen_mindustry_schematics.py                         # пересобрать схемы .msch
 ```
 
 Линтер сверяет имена эффектов и звуков со списком `tools/mindustry_names.json`
