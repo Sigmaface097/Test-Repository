@@ -6,9 +6,21 @@
 
 ```
 games/
-  bad-piggies/          # Bad Piggies: план моддинга с нуля
+  bad-piggies/          # Bad Piggies: моддинг с нуля, без Unity Editor
 tools/
-  bp_inspect.py         # разведка установки игры (только чтение)
+  bp_assets.py          # чтение/правка/пересборка ассетов Unity на Python
+  bp_inspect.py         # отчёт по установке игры (только чтение)
+tests/
+  make_fixture.py       # синтетические Unity-файлы для проверок
+  test_bp_assets.py     # самопроверка тулчейна
+requirements.txt        # UnityPy, lz4
 ```
 
 Правило: файлы игр в репозиторий не попадают — только наши скрипты и патчи.
+
+Быстрый старт:
+
+```bash
+pip install -r requirements.txt
+python tests/test_bp_assets.py
+```

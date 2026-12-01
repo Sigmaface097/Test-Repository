@@ -1,4 +1,10 @@
 game/
+games/**/game/
 *.assets
 *.unity3d
+*.bundle
 Assembly-CSharp.dll
+__pycache__/
+*.pyc
+out/
+modded/
