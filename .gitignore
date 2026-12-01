@@ -1,0 +1,4 @@
+game/
+*.assets
+*.unity3d
+Assembly-CSharp.dll
