@@ -239,8 +239,11 @@ def collect_report(root: Path) -> dict:
         report["problems"].append("папка не найдена — проверь путь")
         return report
 
-    exes = sorted(root.glob("*.exe"))
-    if exes:
+    is_data_dir = root.name.lower().endswith("_data")
+    exes = [] if is_data_dir else sorted(root.glob("*.exe"))
+    if is_data_dir:
+        pass  # путь сразу на *_Data — exe ищется уровнем выше, предупреждать не о чем
+    elif exes:
         exe = exes[0]
         report["exe"] = {
             "name": exe.name,
