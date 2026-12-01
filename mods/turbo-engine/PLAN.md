@@ -130,12 +130,38 @@ width, height, atlasMaterialPath, uv`. То есть наша анимация �
 
 Вывод: деталь можно собрать из существующих механизмов игры — не изобретать свои.
 
+## Разведка №3: PartType получен целиком
+
+Все 44 номера деталей — в [`part-types.md`](part-types.md). Ключевое:
+
+- двигатели: `Engine` 16, `EngineSmall` 25, `EngineBig` 26, `JetEngine` 37 — наш должен быть
+  быстрее 37-го;
+- `MAX = 44` — размеры массивов привязаны к этому числу, расширять перечисление рискованно;
+- свободные кандидаты: `ObsoleteWheel` 38, `Pumpkin` 42, `Kicker` 43.
+
+## Архитектура мода (после разведки)
+
+**Ничего не расширяем и не трогаем ассеты — работаем в рантайме.**
+
+1. Наш код внедряется в игру (патч `Assembly-CSharp.dll`).
+2. При старте он забирает свободный слот (`ObsoleteWheel`), если тот нигде не используется.
+3. Клонирует префаб `JetEngine` через `GameData.GetPart(...)`, меняет у `BasePart`:
+   `m_enginePower` (выше всех), `m_powerConsumption`, `m_mass` (легче).
+4. Создаёт запись `PartDesc { part, tex, useCount, maxCount = 999, sortKey }` и добавляет её
+   в `PartSelector.m_partDescs` — в редакторе появляется кнопка.
+5. Спрайт: PNG-лист кадров с диска → материал + `SpriteData` на каждый кадр → `SpriteAnimation`.
+6. Звук: WAV с диска → `AudioManager.PlayLoopingEffect`.
+7. Эффект: `EffectManager.CreateParticles` при работе.
+
+Так мод не зависит от формата ассетов вообще: всё, что нужно, создаётся в памяти.
+
 ## Что нужно от тебя прямо сейчас
 
 ```bat
-python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --parts
+python tools\dotnet_peek.py "...\Managed\Assembly-CSharp.dll" --type BasePart --exact --full
+python tools\dotnet_peek.py "...\Managed\Assembly-CSharp.dll" --grep Engine
 ```
 
-Новый режим `--parts` выводит все типы со словом `Part` в имени с полями, методами
-и значениями перечислений. Именно там живут номера `partType`, параметры мощности и путь,
-которым деталь попадает в палитру редактора.
+Нужны: полный список методов `BasePart` (поведение, включение, мощность) и все классы
+со словом `Engine` — это наследники, которые реализуют конкретные двигатели. По ним видно,
+какой класс клонировать под турбину.

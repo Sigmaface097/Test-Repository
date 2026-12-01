@@ -216,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="найти всё про детали, двигатели, звук, спрайты")
     parser.add_argument("--type", help="показать члены типа (по части имени)")
     parser.add_argument("--exact", action="store_true", help="для --type: имя типа целиком")
+    parser.add_argument("--full", action="store_true", help="не обрезать список методов")
     parser.add_argument("--parts", action="store_true",
                         help="дамп всех типов про детали (Part*), с методами и полями")
     parser.add_argument("--pack", action="store_true",
@@ -263,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
             if fields:
                 print("  поля:     " + ", ".join(fields[:24]))
             if methods:
-                print("  методы:   " + ", ".join(methods[:30]))
+                limit = None if args.full else 30
+                print("  методы:   " + ", ".join(methods[:limit]))
         return 0
 
     if args.pack:
