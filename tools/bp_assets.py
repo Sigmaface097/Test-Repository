@@ -5,6 +5,9 @@
 Unity нужен только в одном случае — собрать совершенно новый 3D-ассет
 с нуля; для правки уже существующего контента он не нужен.
 
+  # отчёт по установке: версия Unity, Mono/IL2CPP, StreamingAssets, .assets
+  python tools/bp_assets.py report "C:\\Program Files\\Bad Piggies"
+
   # проверить окружение (ничего не ставит, только смотрит)
   python tools/bp_assets.py doctor
 
@@ -35,6 +38,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -186,6 +190,154 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------- отчёт по установке игры
+
+UNITY_VERSION_RE = re.compile(rb"\b(20\d{2}|[45])\.\d{1,2}\.\d{1,2}[abfp]\d+\b")
+MAX_READ = 200_000
+
+
+def _find_data_dir(root: Path) -> Path | None:
+    """Папка <Игра>_Data — там лежит вся начинка Unity."""
+    if root.name.lower().endswith("_data") and root.is_dir():
+        return root
+    for item in sorted(root.iterdir()):
+        if item.is_dir() and item.name.lower().endswith("_data"):
+            return item
+    return None
+
+
+def _unity_version_from(data_dir: Path) -> tuple[str | None, str | None]:
+    """Версия Unity лежит в заголовке globalgamemanagers / mainData / data.unity3d."""
+    for name in ("globalgamemanagers", "mainData", "data.unity3d"):
+        path = data_dir / name
+        if not path.is_file():
+            continue
+        with path.open("rb") as fh:
+            head = fh.read(MAX_READ)
+        match = UNITY_VERSION_RE.search(head)
+        if match:
+            return match.group().decode("ascii", "replace"), name
+    return None, None
+
+
+def collect_report(root: Path) -> dict:
+    report: dict = {
+        "root": str(root),
+        "problems": [],
+        "exe": None,
+        "data_dir": None,
+        "unity_version": None,
+        "unity_version_source": None,
+        "scripting": None,
+        "managed_dlls": 0,
+        "streaming_assets": [],
+        "asset_files": [],
+        "level_files": [],
+        "biggest": [],
+    }
+    if not root.is_dir():
+        report["problems"].append("папка не найдена — проверь путь")
+        return report
+
+    exes = sorted(root.glob("*.exe"))
+    if exes:
+        exe = exes[0]
+        report["exe"] = {
+            "name": exe.name,
+            "size_mb": round(exe.stat().st_size / 1048576, 2),
+            "sha256": sha256(exe),
+        }
+    else:
+        report["problems"].append("в папке нет ни одного .exe")
+
+    data_dir = _find_data_dir(root)
+    if data_dir is None:
+        report["problems"].append("нет папки *_Data — это не Unity-игра или указан не корень установки")
+        return report
+    report["data_dir"] = data_dir.name
+
+    version, source = _unity_version_from(data_dir)
+    report["unity_version"], report["unity_version_source"] = version, source
+    if not version:
+        report["problems"].append("версию Unity определить не удалось")
+
+    managed = data_dir / "Managed"
+    if managed.is_dir():
+        report["managed_dlls"] = len(list(managed.glob("*.dll")))
+        report["scripting"] = "mono" if (managed / "Assembly-CSharp.dll").is_file() else "mono (без Assembly-CSharp.dll)"
+    if (root / "GameAssembly.dll").is_file() or (data_dir / "il2cpp_data").is_dir():
+        report["scripting"] = "il2cpp"
+    if not report["scripting"]:
+        report["scripting"] = "неизвестно"
+
+    streaming = data_dir / "StreamingAssets"
+    if streaming.is_dir():
+        report["streaming_assets"] = [
+            f"{f.relative_to(data_dir)}  {f.stat().st_size / 1024:.1f} КБ"
+            for f in sorted(streaming.rglob("*")) if f.is_file()
+        ]
+
+    for pattern, bucket in (("*.assets", "asset_files"), ("level*", "level_files")):
+        for f in sorted(data_dir.glob(pattern)):
+            bucket = report[bucket]
+            bucket.append({"name": f.name, "size_mb": round(f.stat().st_size / 1048576, 2),
+                           "sha256": sha256(f)})
+
+    everything = [p for p in data_dir.rglob("*") if p.is_file()]
+    everything.sort(key=lambda p: p.stat().st_size, reverse=True)
+    report["biggest"] = [
+        f"{f.relative_to(data_dir)}  {f.stat().st_size / 1048576:.1f} МБ" for f in everything[:8]
+    ]
+    return report
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    root = Path(args.path).expanduser()
+    report = collect_report(root)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if not report["problems"] or root.is_dir() else 1
+
+    print("=" * 70)
+    print("ОТЧЁТ ПО УСТАНОВКЕ")
+    print("=" * 70)
+    print(f"путь:            {report['root']}")
+    if report["exe"]:
+        print(f"exe:             {report['exe']['name']}  {report['exe']['size_mb']} МБ")
+        print(f"  sha256:        {report['exe']['sha256']}")
+    if report["data_dir"]:
+        print(f"папка данных:    {report['data_dir']}")
+    print(f"версия Unity:    {report['unity_version'] or 'не определена'}"
+          f"  (из {report['unity_version_source'] or '—'})")
+    print(f"скриптинг:       {report['scripting']}")
+    if report["managed_dlls"]:
+        print(f"Managed DLL:     {report['managed_dlls']} шт.")
+
+    print(f"StreamingAssets: {len(report['streaming_assets'])} файлов")
+    for line in report["streaming_assets"][:12]:
+        print(f"    {line}")
+
+    print(f"*.assets:        {len(report['asset_files'])} файлов")
+    for item in report["asset_files"]:
+        print(f"    {item['name']}  {item['size_mb']} МБ  {item['sha256'][:16]}…")
+
+    if report["level_files"]:
+        names = ", ".join(x["name"] for x in report["level_files"][:6])
+        print(f"level*:          {len(report['level_files'])} файлов, первые: {names}")
+
+    if report["biggest"]:
+        print("самые большие файлы:")
+        for line in report["biggest"]:
+            print(f"    {line}")
+
+    if report["problems"]:
+        print("\nвнимание:")
+        for problem in report["problems"]:
+            print(f"  - {problem}")
+    print("=" * 70)
+    return 0 if root.is_dir() else 1
+
+
 # ------------------------------------------------------------------- UnityPy
 
 
@@ -235,7 +387,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         return 1
 
     print("всё на месте. Дальше:")
-    print('  python tools/bp_assets.py scan "<папка игры>\\*_Data"')
+    print('  python tools/bp_assets.py report "<папка игры>"')
+    print("порядок действий по шагам: games/bad-piggies/START-HERE.md")
     print()
     print("проверить тулчейн целиком (на синтетических файлах, без игры):")
     print("  python tests/test_bp_assets.py")
@@ -421,6 +574,11 @@ def main(argv: list[str] | None = None) -> int:
         epilog=__doc__,
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("report", help="отчёт по установке игры (Mono/IL2CPP, Unity, бандлы)")
+    p.add_argument("path", help="папка, где лежит игра (с .exe)")
+    p.add_argument("--json", action="store_true", help="машинный вывод")
+    p.set_defaults(func=cmd_report)
 
     p = sub.add_parser("doctor", help="проверить, всё ли установлено")
     p.set_defaults(func=cmd_doctor)

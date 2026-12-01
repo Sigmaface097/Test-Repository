@@ -7,10 +7,11 @@
 ```
 games/
   bad-piggies/          # Bad Piggies: моддинг с нуля, без Unity Editor
+    START-HERE.md       # пошаговый порядок действий — начинать отсюда
     capabilities.md     # что можно сделать программно, а где нужен редактор
 tools/
-  bp_assets.py          # чтение/правка/пересборка ассетов Unity на Python
-  bp_inspect.py         # отчёт по установке игры (только чтение)
+  bp_assets.py          # отчёт по установке, чтение/правка/пересборка ассетов Unity
+  setup.bat             # установка зависимостей в один клик (Windows)
 tests/
   make_fixture.py       # синтетические Unity-файлы для проверок
   test_bp_assets.py     # самопроверка тулчейна
@@ -25,7 +26,7 @@ requirements.txt        # UnityPy, lz4
 python -m pip install -r requirements.txt   # один раз
 python tools/bp_assets.py doctor            # проверка окружения
 python tests/test_bp_assets.py              # самопроверка на синтетических файлах
-python tools/bp_assets.py scan "C:\Program Files\Bad Piggies\BadPiggies_Data"
+python tools/bp_assets.py report "C:\Program Files\Bad Piggies"
 ```
 
 Windows: можно просто запустить `tools\setup.bat` — он сделает первые три шага сам.

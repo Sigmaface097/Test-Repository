@@ -2,6 +2,9 @@
 
 План работ и правила. Игра: Rovio, Unity, ПК-версия (последняя — 1.5.1, продажи прекращены).
 
+> **Запутался в порядке действий?** Открой [`START-HERE.md`](START-HERE.md) — там пошагово:
+> установка → проверка → отчёт → мод. Один инструмент, одна последовательность.
+
 ## Главное правило репозитория
 
 **Файлы игры в репозиторий не попадают никогда.** Ни `.exe`, ни `*_Data`, ни `Assembly-CSharp.dll`,
@@ -96,6 +99,7 @@ python tools\bp_assets.py doctor
 | Команда | UnityPy нужен |
 |---|---|
 | `doctor` | нет |
+| `report` | нет |
 | `scan` | нет |
 | `list`, `extract`, `dump`, `text-get`, `text-set` | да |
 
@@ -121,11 +125,15 @@ python tools/bp_assets.py scan "C:\Program Files\Bad Piggies\BadPiggies_Data"
 Печатает по каждому файлу: тип (бандл/`*.assets`/исполняемый модуль), версию формата, версию Unity,
 размер. `--json` — машинный вывод, `--hash` — контрольные суммы.
 
-Отдельно (необязательно) — подробный отчёт по установке:
+Подробный отчёт по установке — одним шагом, без Python-зависимостей:
 
 ```bash
-python tools/bp_inspect.py "C:\Program Files\Bad Piggies"
+python tools/bp_assets.py report "C:\Program Files\Bad Piggies"
 ```
+
+`report` показывает: версию Unity, **Mono или IL2CPP**, содержимое `StreamingAssets`,
+все `*.assets` с контрольными суммами, `level*` и самые крупные файлы. Это ровно те данные,
+от которых зависит вся стратегия моддинга.
 
 ## Шаг 2 — заглянуть внутрь
 
@@ -160,11 +168,11 @@ python tools/bp_assets.py text-set resources.assets level_1 level_1.json --out m
 
 | Файл | Что делает | Нужен UnityPy |
 |---|---|---|
+| `tools/bp_assets.py report` | отчёт по установке: Unity, Mono/IL2CPP, бандлы | нет |
 | `tools/bp_assets.py scan` | обзор файлов, версия Unity | нет |
 | `tools/bp_assets.py list` | объекты внутри файла | да |
 | `tools/bp_assets.py extract` | выгрузка содержимого | да |
 | `tools/bp_assets.py dump` | дамп структуры объекта в JSON | да |
 | `tools/bp_assets.py text-get` / `text-set` | чтение и замена, пересборка | да |
-| `tools/bp_inspect.py` | отчёт по установке игры | нет |
 | `tests/make_fixture.py` | синтетические Unity-файлы для тестов | да |
 | `tests/test_bp_assets.py` | самопроверка всей цепочки | да |
