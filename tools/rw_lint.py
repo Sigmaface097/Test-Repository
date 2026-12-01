@@ -90,7 +90,7 @@ BOOLEAN_KEYS = {
 }
 
 
-def parse_ini(path: Path) -> dict[str, dict[str, str]]:
+def parse_ini(path: Path, duplicates: list[str] | None = None) -> dict[str, dict[str, str]]:
     sections: dict[str, dict[str, str]] = {}
     current: dict[str, str] | None = None
     for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -104,8 +104,19 @@ def parse_ini(path: Path) -> dict[str, dict[str, str]]:
         if current is None or ":" not in line:
             continue
         key, value = line.split(":", 1)
-        current[key.strip()] = value.strip()
+        key = key.strip()
+        if key in current and duplicates is not None:
+            duplicates.append(f"{path.name}: повтор ключа {key} в секции "
+                              f"[{name_of(sections, current)}]")
+        current[key] = value.strip()
     return sections
+
+
+def name_of(sections: dict, target: dict) -> str:
+    for name, values in sections.items():
+        if values is target:
+            return name
+    return "?"
 
 
 def image_size(path: Path) -> tuple[int, int] | None:
@@ -137,7 +148,10 @@ def check_mod(root: Path) -> dict:
 
     for ini in ini_files:
         rel = ini.relative_to(root)
-        sections = parse_ini(ini)
+        repeated: list[str] = []
+        sections = parse_ini(ini, repeated)
+        for message in repeated:
+            problems.append(f"{rel}: {message} — вторая строка не читается")
         folder = ini.parent
 
         core = sections.get("core")
