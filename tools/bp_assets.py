@@ -277,11 +277,10 @@ def collect_report(root: Path) -> dict:
             for f in sorted(streaming.rglob("*")) if f.is_file()
         ]
 
-    for pattern, bucket in (("*.assets", "asset_files"), ("level*", "level_files")):
+    for pattern, key in (("*.assets", "asset_files"), ("level*", "level_files")):
         for f in sorted(data_dir.glob(pattern)):
-            bucket = report[bucket]
-            bucket.append({"name": f.name, "size_mb": round(f.stat().st_size / 1048576, 2),
-                           "sha256": sha256(f)})
+            report[key].append({"name": f.name, "size_mb": round(f.stat().st_size / 1048576, 2),
+                                "sha256": sha256(f)})
 
     everything = [p for p in data_dir.rglob("*") if p.is_file()]
     everything.sort(key=lambda p: p.stat().st_size, reverse=True)

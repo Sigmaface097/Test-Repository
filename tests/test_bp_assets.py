@@ -86,7 +86,38 @@ def main() -> int:
         check("повторное чтение: новый текст на месте",
               result.returncode == 0 and "added level" in result.stdout, result.stderr[-300:])
 
-        # 6. дамп структуры пригоден для поиска полей
+        # 6. отчёт по установке — на правдоподобной копии установки
+        install = tmp_path / "Bad Piggies"
+        data_dir = install / "BadPiggies_Data"
+        (data_dir / "Managed").mkdir(parents=True)
+        (data_dir / "StreamingAssets" / "Bundles").mkdir(parents=True)
+        (install / "BadPiggies.exe").write_bytes(b"MZ" + b"\0" * 512)
+        (data_dir / "globalgamemanagers").write_bytes(b"\0" * 32 + b"5.3.4f1\0" + b"\0" * 64)
+        (data_dir / "Managed" / "Assembly-CSharp.dll").write_bytes(b"MZ" + b"\0" * 128)
+        (data_dir / "resources.assets").write_bytes(serialized)
+        (data_dir / "level0").write_bytes(b"\0" * 256)
+        (data_dir / "StreamingAssets" / "Bundles" / "levels.unity3d").write_bytes(serialized)
+
+        result = run("report", str(install), "--json")
+        report = json.loads(result.stdout) if result.returncode == 0 else {}
+        check("report: запускается без ошибок", result.returncode == 0, result.stderr[-400:])
+        check("report: версия Unity", report.get("unity_version") == make_fixture.UNITY_VERSION,
+              str(report.get("unity_version")))
+        check("report: определил Mono", report.get("scripting") == "mono", str(report.get("scripting")))
+        check("report: перечислил *.assets", len(report.get("asset_files", [])) == 1,
+              str(report.get("asset_files")))
+        check("report: нашёл StreamingAssets", len(report.get("streaming_assets", [])) == 1,
+              str(report.get("streaming_assets")))
+        check("report: без предупреждений на верном пути", report.get("problems") == [],
+              str(report.get("problems")))
+
+        # 7. путь на *_Data — работает, но предупреждает про exe (пользователь просил именно так)
+        result = run("report", str(data_dir), "--json")
+        report = json.loads(result.stdout) if result.returncode == 0 else {}
+        problems = " ".join(report.get("problems", []))
+        check("report: на *_Data предупреждает про exe", ".exe" in problems, problems)
+
+        # 8. дамп структуры пригоден для поиска полей
         result = run("dump", str(assets), "--name", "test_text")
         dumped = json.loads(result.stdout) if result.returncode == 0 else {}
         fields = json.dumps(dumped)
