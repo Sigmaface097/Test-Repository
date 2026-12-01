@@ -29,6 +29,9 @@ Unity нужен только в одном случае — собрать со
   # заменить текст в TextAsset и пересобрать файл рядом
   python tools/bp_assets.py text-set resources.assets level_1 new.json --out modded/
 
+  # подменить файл в игре, оставив резервную копию
+  python tools/bp_assets.py apply out/resources.assets --to "<...>\\BadPiggies_Data"
+
   # дамп внутренней структуры объекта — по нему ищем, что патчить
   python tools/bp_assets.py dump resources.assets --name level_1 --out level_1.json
 
@@ -42,8 +45,10 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import struct
 import sys
+from datetime import datetime
 from pathlib import Path
 
 BUNDLE_SIGNATURES = (b"UnityFS", b"UnityWeb", b"UnityRaw")
@@ -622,6 +627,61 @@ def cmd_text_set(args: argparse.Namespace) -> int:
     written = sorted(p.name for p in out.iterdir() if p.is_file())
     print(f"пересобрано: {', '.join(written)} → {out}")
     print(f"TextAsset «{args.name}»: {len(payload)} символов, упаковка {args.pack}")
+
+    # сразу проверяем результат, чтобы не тащить битый файл в игру
+    produced = out / Path(args.file).name
+    if not produced.is_file():
+        print("проверка: НЕ НАЙДЕН пересобранный файл", file=sys.stderr)
+        return 1
+    try:
+        env2 = _load(str(produced))
+        objects_after = len(list(env2.objects))
+        obj2 = _find_text_asset(env2, args.name)
+        text_after = obj2.read().m_Script if obj2 else None
+        if isinstance(text_after, (bytes, bytearray)):
+            text_after = bytes(text_after).decode("utf-8", "replace")
+        if text_after == payload:
+            print(f"проверка: OK — объектов {objects_after}, текст совпал")
+            return 0
+        print("проверка: текст после пересборки не совпал", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001 - битый файл надо увидеть, а не уронить скрипт
+        print(f"проверка: НЕ УДАЛОСЬ прочитать пересобранный файл — {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    """Подменить файл в игре, сделав резервную копию оригинала."""
+    src = Path(args.file)
+    data_dir = Path(args.to)
+    if not src.is_file():
+        print(f"нет файла: {src}", file=sys.stderr)
+        return 1
+    if not data_dir.is_dir():
+        print(f"нет папки: {data_dir}", file=sys.stderr)
+        return 1
+    target = data_dir / src.name
+    if not target.is_file():
+        print(f"в игре нет {src.name} — проверь путь к *_Data", file=sys.stderr)
+        return 1
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup = target.with_name(f"{target.name}.bak-{stamp}")
+    try:
+        shutil.copy2(target, backup)
+        shutil.copy2(src, target)
+    except PermissionError:
+        print(
+            "нет прав на запись. Игра лежит в Program Files — запусти терминал от имени\n"
+            "администратора или, что надёжнее, скопируй папку игры в доступное место\n"
+            "(например на рабочий стол) и правь копию.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"подменено: {target}")
+    print(f"бэкап:     {backup}")
+    print("откат: вернуть бэкап на место оригинала (переименовать, убрав .bak-…)")
     return 0
 
 
@@ -690,6 +750,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pack", default="lz4",
                    choices=["none", "lz4", "lz4hc", "lzma", "original"])
     p.set_defaults(func=cmd_text_set)
+
+    p = sub.add_parser("apply", help="подменить файл в игре (с резервной копией)")
+    p.add_argument("file", help="наш пересобранный файл")
+    p.add_argument("--to", required=True, help="папка *_Data игры")
+    p.set_defaults(func=cmd_apply)
 
     args = parser.parse_args(argv)
     return args.func(args)

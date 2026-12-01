@@ -123,6 +123,31 @@ def main() -> int:
         fields = json.dumps(dumped)
         check("dump: структура объекта выгружена", "m_Script" in fields, result.stderr[-300:])
 
+        # 9. мод-скрипт level04-zoom: правит только камеру
+        sample = tmp_path / "level_data.txt"
+        sample.write_text(
+            "Component UnityEngine.Camera\n\tFloat orthographic size = 9.430499\n"
+            "\tFloat near clip plane = 0.3\n", encoding="utf-8")
+        patched = tmp_path / "level_data_mod.txt"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "mods" / "level04-zoom" / "make.py"),
+             str(sample), str(patched), "--size", "6.5"],
+            capture_output=True, text=True, check=False)
+        text_out = patched.read_text(encoding="utf-8") if patched.is_file() else ""
+        check("мод камеры: скрипт отработал", result.returncode == 0, result.stderr[-300:])
+        check("мод камеры: size заменён", "orthographic size = 6.5" in text_out, text_out[:120])
+        check("мод камеры: остальное не тронуто", "near clip plane = 0.3" in text_out, text_out[:120])
+
+        # 10. apply: подмена с бэкапом
+        game_data = tmp_path / "game_Data"
+        game_data.mkdir()
+        (game_data / "levels.bundle").write_bytes(serialized)
+        modded_file = out_dir / "levels.bundle"
+        result = run("apply", str(modded_file), "--to", str(game_data))
+        backups = list(game_data.glob("levels.bundle.bak-*"))
+        check("apply: подменил файл", result.returncode == 0, result.stderr[-300:])
+        check("apply: сделал бэкап", len(backups) == 1, str(backups))
+
     print()
     if failures:
         print(f"провалено: {len(failures)}")

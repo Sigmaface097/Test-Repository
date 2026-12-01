@@ -88,7 +88,37 @@ python tools\bp_assets.py summary "C:\Program Files (x86)\Bad Piggies\BadPiggies
 
 ---
 
-## Шаг 6. Я говорю, что править
+## Шаг 6. Первый мод — приблизить камеру на уровне 04
+
+Готовый мод лежит в `mods/level04-zoom/`. Четыре команды:
+
+```bat
+REM 1. выгрузить оригинал
+python tools\bp_assets.py text-get "<...>\BadPiggies_Data\resources.assets" Level_04_data --out level04.txt
+
+REM 2. сделать мод (6.5 вместо 9.43 — камера ближе)
+python mods\level04-zoom\make.py level04.txt level04_mod.txt --size 6.5
+
+REM 3. собрать файл и проверить его (проверка встроена)
+python tools\bp_assets.py text-set "<...>\BadPiggies_Data\resources.assets" Level_04_data level04_mod.txt --out out
+
+REM 4. подменить в игре — бэкап делается автоматически
+python tools\bp_assets.py apply out\resources.assets --to "<...>\BadPiggies_Data"
+```
+
+Где `<...>` — `C:\Program Files (x86)\Bad Piggies`.
+
+Перед шагом 4 закрой игру. Если `apply` ругается на права — запусти терминал от администратора
+или скопируй папку игры куда-нибудь на рабочий стол и правь копию (так надёжнее).
+
+**Откат:** в папке игры появится `resources.assets.bak-<дата>`. Вернуть — переименовать его
+обратно в `resources.assets`.
+
+Ожидаемый результат: на уровне 4 картинка ближе, всё остальное работает как раньше.
+
+---
+
+## Шаг 7. Я говорю, что править дальше
 
 По отчёту выбирается конкретная цель: уровень, текстура, звук или код.
 Дальше идут команды `list` → `dump` → правка → `text-set`/аналог, и проверка запуском игры.
