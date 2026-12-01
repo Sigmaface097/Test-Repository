@@ -1,5 +1,0 @@
-type: OreBlock
-name: Гелевая руда
-description: Редкие кристаллы геля, вросшие в камень. Добываются буровой установкой.
-itemDrop: gel-crystal
-variants: 3

@@ -1,8 +1,0 @@
-name: geltin-industry
-displayName: "[#7fe3ff]Gel Tin Industry[]"
-author: Sigmaface097
-description: Микро-индустрия на гелевом кристалле: руда, печь и пресс. Чистый HJSON, без Java.
-version: "0.1.0"
-minGameVersion: "160"
-dependencies: []
-hidden: false
