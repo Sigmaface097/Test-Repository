@@ -5,6 +5,9 @@
 Unity нужен только в одном случае — собрать совершенно новый 3D-ассет
 с нуля; для правки уже существующего контента он не нужен.
 
+  # проверить окружение (ничего не ставит, только смотрит)
+  python tools/bp_assets.py doctor
+
   # что вообще лежит в папке игры (только stdlib, ничего не пишет)
   python tools/bp_assets.py scan "C:\\Program Files\\Bad Piggies\\BadPiggies_Data"
 
@@ -186,6 +189,59 @@ def cmd_scan(args: argparse.Namespace) -> int:
 # ------------------------------------------------------------------- UnityPy
 
 
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """Проверка окружения: что установлено и что делать дальше."""
+    from importlib import metadata
+
+    failures: list[str] = []
+    print(f"{'компонент':12} {'версия':10} {'статус':18} зачем")
+    print("-" * 88)
+
+    def report(name: str, version: str, installed: bool, required: bool, why: str) -> None:
+        if installed:
+            status = "ок"
+        elif required:
+            status = "НЕТ"
+            failures.append(name)
+        else:
+            status = "необязательно"
+        print(f"{name:12} {version:10} {status:18} {why}")
+
+    report("Python", sys.version.split()[0], sys.version_info >= (3, 9), True, "нужен 3.9 или новее")
+
+    for package, module, why, required in (
+        ("UnityPy", "UnityPy", "чтение и пересборка ассетов", True),
+        ("lz4", "lz4", "распаковка бандлов", True),
+        ("Pillow", "PIL", "PNG при extract текстур", False),
+    ):
+        version, installed = "—", False
+        try:
+            version = metadata.version(package)
+            installed = True
+        except Exception:  # noqa: BLE001 - пакет может стоять без метаданных
+            try:
+                __import__(module)
+                installed, version = True, "есть"
+            except Exception:  # noqa: BLE001
+                pass
+        report(package, str(version), installed, required, why)
+
+    print()
+    if failures:
+        print("поставить недостающее:")
+        print("  python -m pip install -r requirements.txt")
+        print("если pip ругается на «externally-managed-environment»:")
+        print("  python -m pip install --break-system-packages -r requirements.txt")
+        return 1
+
+    print("всё на месте. Дальше:")
+    print('  python tools/bp_assets.py scan "<папка игры>\\*_Data"')
+    print()
+    print("проверить тулчейн целиком (на синтетических файлах, без игры):")
+    print("  python tests/test_bp_assets.py")
+    return 0
+
+
 def _unitypy():
     try:
         import UnityPy  # noqa: PLC0415
@@ -365,6 +421,9 @@ def main(argv: list[str] | None = None) -> int:
         epilog=__doc__,
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("doctor", help="проверить, всё ли установлено")
+    p.set_defaults(func=cmd_doctor)
 
     p = sub.add_parser("scan", help="обзор установки/папки: версия Unity, бандлы, .assets")
     p.add_argument("path")

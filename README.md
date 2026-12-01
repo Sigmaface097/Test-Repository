@@ -21,7 +21,11 @@ requirements.txt        # UnityPy, lz4
 
 Быстрый старт:
 
-```bash
-pip install -r requirements.txt
-python tests/test_bp_assets.py
 ```
+python -m pip install -r requirements.txt   # один раз
+python tools/bp_assets.py doctor            # проверка окружения
+python tests/test_bp_assets.py              # самопроверка на синтетических файлах
+python tools/bp_assets.py scan "C:\Program Files\Bad Piggies\BadPiggies_Data"
+```
+
+Windows: можно просто запустить `tools\setup.bat` — он сделает первые три шага сам.
