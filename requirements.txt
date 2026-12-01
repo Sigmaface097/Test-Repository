@@ -1,3 +1,6 @@
 # Библиотеки для чтения и правки ассетов Unity без Unity Editor.
 UnityPy>=1.25.4
 lz4>=4.3
+
+# Разбор .NET-сборки игры (Assembly-CSharp.dll)
+dnfile>=0.15

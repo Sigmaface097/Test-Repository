@@ -118,7 +118,18 @@ python tools\bp_assets.py apply out\resources.assets --to "<...>\BadPiggies_Data
 
 ---
 
-## Шаг 7. Я говорю, что править дальше
+## Шаг 7. Большой мод: новая деталь «Турбо-двигатель»
+
+План и этапы — в [`mods/turbo-engine/PLAN.md`](../../mods/turbo-engine/PLAN.md).
+Первый шаг — прочитать код игры (сборка никуда не отправляется, скрипт только печатает отчёт):
+
+```bat
+python tools\dotnet_peek.py "C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll" --hunt
+```
+
+---
+
+## Шаг 8. Я говорю, что править дальше
 
 По отчёту выбирается конкретная цель: уровень, текстура, звук или код.
 Дальше идут команды `list` → `dump` → правка → `text-set`/аналог, и проверка запуском игры.
