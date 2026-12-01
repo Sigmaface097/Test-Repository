@@ -65,6 +65,10 @@ def load_key_table() -> dict[str, list[re.Pattern]]:
 
 
 KEY_TABLE = load_key_table()
+TYPES_FILE = Path(__file__).with_name("rw_types.json")
+VALUE_TYPES = json.loads(TYPES_FILE.read_text(encoding="utf-8")) if TYPES_FILE.is_file() else {}
+# значения-перечисления, которые движок принимает вместо чисел
+ENUM_VALUES = {"priority": {"high", "low", "medium", "highest", "lowest", "normal"}}
 
 
 def section_letter(name: str) -> str | None:
@@ -244,6 +248,33 @@ def check_mod(root: Path) -> dict:
                         f"(раздел {letter}) — игра может не загрузить юнит"
                     )
 
+        # типы значений по официальной таблице
+        for section, values in sections.items():
+            for key, value in values.items():
+                expected = VALUE_TYPES.get(key.lower())
+                if not expected:
+                    continue
+                raw = value.strip()
+                options = ENUM_VALUES.get(key.lower())
+                if options and raw.lower() in options:
+                    continue
+                if expected == "boolean":
+                    if raw.lower() not in {"true", "false"}:
+                        problems.append(
+                            f"{rel}: [{section}] {key} = «{raw}» — нужен true/false"
+                        )
+                elif expected in {"float", "integer"}:
+                    # время с суффиксом s движок принимает в числовых полях
+                    if not re.fullmatch(r"[-+]?\d*\.?\d+s?", raw):
+                        problems.append(
+                            f"{rel}: [{section}] {key} = «{raw}» — нужно число"
+                        )
+                elif expected == "time":
+                    if not re.fullmatch(r"[-+]?\d*\.?\d+s?", raw):
+                        problems.append(
+                            f"{rel}: [{section}] {key} = «{raw}» — нужно время (2 или 1.5s)"
+                        )
+
         # обязательные поля
         for section, values in sections.items():
             for prefix, required in REQUIRED.items():
@@ -286,6 +317,8 @@ def check_mod(root: Path) -> dict:
         # логические выражения в булевых ключах
         for section, values in sections.items():
             for key, value in values.items():
+                if VALUE_TYPES.get(key.lower()) == "boolean":
+                    continue  # такую же проверку уже сделала таблица типов
                 if key.lower() in BOOLEAN_KEYS and value.strip().lower().startswith("if"):
                     problems.append(
                         f"{rel}: [{section}] {key} принимает только true/false, "
