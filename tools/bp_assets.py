@@ -431,10 +431,14 @@ def cmd_list(args: argparse.Namespace) -> int:
     env = _load(args.file)
     rows = []
     for obj in env.objects:
+        if args.type and obj.type.name != args.type:
+            continue
         try:
             name = obj.peek_name()
         except Exception:  # noqa: BLE001 - не у всех классов есть имя
             name = None
+        if args.grep and (name is None or args.grep.lower() not in str(name).lower()):
+            continue
         rows.append({
             "path_id": obj.path_id,
             "type": obj.type.name,
@@ -552,14 +556,25 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
 
 def _find_text_asset(env, name: str):
+    """Точное совпадение имени, иначе — единственное вхождение подстроки."""
+    candidates = []
     for obj in env.objects:
         if obj.type.name != "TextAsset":
             continue
         try:
-            if obj.peek_name() == name:
-                return obj
+            candidate = obj.peek_name()
         except Exception:  # noqa: BLE001
             continue
+        if candidate == name:
+            return obj
+        if candidate and name.lower() in str(candidate).lower():
+            candidates.append((candidate, obj))
+    if len(candidates) == 1:
+        return candidates[0][1]
+    if len(candidates) > 1:
+        names = ", ".join(str(c) for c, _ in candidates[:15])
+        print(f"под «{name}» подходит несколько TextAsset: {names}", file=sys.stderr)
+        print("уточни имя целиком", file=sys.stderr)
     return None
 
 
@@ -573,6 +588,11 @@ def cmd_text_get(args: argparse.Namespace) -> int:
     text = data.m_Script
     if isinstance(text, (bytes, bytearray)):
         text = bytes(text).decode("utf-8", "replace")
+    if args.head:
+        total = len(text)
+        print(text[:args.head])
+        print(f"\n… показаны первые {min(args.head, total)} из {total} символов")
+        return 0
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
         print(f"записано: {args.out} ({len(text)} символов)")
@@ -633,6 +653,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("list", help="объекты внутри файла")
     p.add_argument("file")
+    p.add_argument("--type", help="показать только этот класс, например TextAsset")
+    p.add_argument("--grep", help="фильтр по части имени")
     p.add_argument("--json", action="store_true", help="машинный вывод")
     p.set_defaults(func=cmd_list)
 
@@ -656,7 +678,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("text-get", help="прочитать TextAsset")
     p.add_argument("file")
     p.add_argument("name")
-    p.add_argument("--out")
+    p.add_argument("--out", help="сохранить в файл")
+    p.add_argument("--head", type=int, help="показать только первые N символов")
     p.set_defaults(func=cmd_text_get)
 
     p = sub.add_parser("text-set", help="заменить TextAsset и пересобрать файл")
