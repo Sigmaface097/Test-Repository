@@ -7,6 +7,7 @@
 ```
 games/
   bad-piggies/          # Bad Piggies: моддинг с нуля, без Unity Editor
+    capabilities.md     # что можно сделать программно, а где нужен редактор
 tools/
   bp_assets.py          # чтение/правка/пересборка ассетов Unity на Python
   bp_inspect.py         # отчёт по установке игры (только чтение)
