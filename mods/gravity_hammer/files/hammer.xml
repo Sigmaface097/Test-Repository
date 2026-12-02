@@ -1,0 +1,103 @@
+<Entity tags="hittable,teleportable_NOT,mortal,projectile,gravity_hammer">
+
+	<!-- Физическое тело: молот летит как настоящий кусок металла. -->
+	<PhysicsBodyComponent
+		uid="1"
+		allow_sleep="1"
+		angular_damping="0.3"
+		linear_damping="0.05"
+		fixed_rotation="0"
+		is_bullet="1"
+		auto_clean="0"
+		on_death_leave_physics_body="0">
+	</PhysicsBodyComponent>
+
+	<PhysicsImageShapeComponent
+		body_id="1"
+		centered="1"
+		image_file="mods/gravity_hammer/files/gfx/hammer.png"
+		material="rock_box2d">
+	</PhysicsImageShapeComponent>
+
+	<VelocityComponent
+		gravity_y="700"
+		mass="9"
+		affect_physics_bodies="1">
+	</VelocityComponent>
+
+	<ProjectileComponent
+		lifetime="-1"
+		damage="0.0"
+		do_moveto_update="1"
+		on_collision_die="0"
+		penetrate_entities="0">
+	</ProjectileComponent>
+
+	<DamageModelComponent
+		air_needed="0"
+		blood_material=""
+		drop_items_on_death="0"
+		falling_damages="0"
+		fire_damage_amount="0"
+		fire_probability_of_ignition="0"
+		critical_damage_resistance="1"
+		hp="100000"
+		is_on_fire="0"
+		materials_create_messages="0"
+		materials_damage="0"
+		ragdoll_filenames_file=""
+		ragdoll_material=""
+		blood_multiplier="0"
+		ui_report_damage="0">
+	</DamageModelComponent>
+
+	<!-- Свечение: холодная звёздная плазма. -->
+	<LightComponent
+		enabled="1"
+		r="110"
+		g="200"
+		b="255"
+		radius="160"
+		fade_out_time="0.4">
+	</LightComponent>
+
+	<!-- Шлейф из плазмы во время полёта. -->
+	<ParticleEmitterComponent
+		emitted_material_name="plasma_fading"
+		lifetime_min="0.25"
+		lifetime_max="0.6"
+		emission_interval_min_frames="1"
+		emission_interval_max_frames="1"
+		count_min="1"
+		count_max="2"
+		area_circle_radius.min="2"
+		area_circle_radius.max="7"
+		gravity.y="0.0"
+		x_vel_min="-1"
+		x_vel_max="1"
+		y_vel_min="-1"
+		y_vel_max="1"
+		render_on_grid="1"
+		fade_based_on_lifetime="1"
+		is_emitting="1">
+	</ParticleEmitterComponent>
+
+	<AudioComponent
+		file="data/audio/Desktop/projectiles.bank"
+		event_root="player_projectiles/throwable">
+	</AudioComponent>
+
+	<LuaComponent
+		script_source_file="mods/gravity_hammer/files/hammer.lua"
+		execute_every_n_frame="1"
+		execute_on_added="1"
+		remove_after_executed="0">
+	</LuaComponent>
+
+	<VariableStorageComponent
+		name="gh_state"
+		value_string="fly">
+	</VariableStorageComponent>
+
+	<UIInfoComponent name="Gravity Hammer"></UIInfoComponent>
+</Entity>
