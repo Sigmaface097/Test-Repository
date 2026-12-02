@@ -1,0 +1,1031 @@
+Initialize engine version: 4.2.1f4 (4d30acc925c2)
+GfxDevice: creating device client; threaded=1
+Direct3D:
+    Version:  Direct3D 9.0c [nvldumd.dll 23.21.13.8908]
+    Renderer: NVIDIA NVS 5400M
+    Vendor:   NVIDIA
+    VRAM:     979 MB (via DXGI)
+    Caps:     Shader=30 DepthRT=1 NativeDepth=1 NativeShadow=1 DF16=0 DF24=0 INTZ=1 RAWZ=0 NULL=1 RESZ=0 SlowINTZ=0
+Begin MonoManager ReloadAssembly
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\UnityEngine.dll (this message is harmless)
+Loading C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\UnityEngine.dll into Unity Child Domain
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp-firstpass.dll (this message is harmless)
+Loading C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp-firstpass.dll into Unity Child Domain
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll (this message is harmless)
+Loading C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Assembly-CSharp.dll into Unity Child Domain
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Ionic.Zip.dll (this message is harmless)
+Loading C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\Ionic.Zip.dll into Unity Child Domain
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\P31RestKit.dll (this message is harmless)
+Loading C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\P31RestKit.dll into Unity Child Domain
+- Completed reload, in  0.148 seconds
+desktop: 1920x1080 60Hz; virtual: 1536x864 at 0,0
+<RI> Initializing input.
+<RI> Input initialized.
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\System.Core.dll (this message is harmless)
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\System.dll (this message is harmless)
+Platform assembly: C:\Program Files (x86)\Bad Piggies\BadPiggies_Data\Managed\System.Xml.dll (this message is harmless)
+UnloadTime: 2.194500 ms
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 129 unused Assets to reduce memory usage. Loaded Objects now: 7107.
+Total: 7.576800 ms (FindLiveObjects: 0.591500 ms CreateObjectMapping: 0.562700 ms MarkObjects: 3.745700 ms  DeleteObjects: 0.238600 ms)
+
+Fallback handler could not load library C:/Program Files (x86)/Bad Piggies/BadPiggies_Data/Mono/libc
+Fallback handler could not load library C:/Program Files (x86)/Bad Piggies/BadPiggies_Data/Mono/.\libc
+Fallback handler could not load library C:/Program Files (x86)/Bad Piggies/BadPiggies_Data/Mono/libc
+UnloadTime: 13.533600 ms
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 2609 unused Assets to reduce memory usage. Loaded Objects now: 5468.
+Total: 10.186600 ms (FindLiveObjects: 0.546200 ms CreateObjectMapping: 0.415100 ms MarkObjects: 3.179200 ms  DeleteObjects: 3.487900 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 5477.
+Total: 8.137500 ms (FindLiveObjects: 0.473900 ms CreateObjectMapping: 0.238300 ms MarkObjects: 5.013700 ms  DeleteObjects: 0.082900 ms)
+
+UnloadTime: 3.594100 ms
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 172 unused Assets to reduce memory usage. Loaded Objects now: 5513.
+Total: 7.787400 ms (FindLiveObjects: 0.413700 ms CreateObjectMapping: 0.292000 ms MarkObjects: 3.362800 ms  DeleteObjects: 0.520600 ms)
+
+UnloadTime: 3.890600 ms
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 445 unused Assets to reduce memory usage. Loaded Objects now: 24612.
+Total: 18.348801 ms (FindLiveObjects: 2.015500 ms CreateObjectMapping: 1.835700 ms MarkObjects: 10.570400 ms  DeleteObjects: 1.421600 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 5 unused Assets to reduce memory usage. Loaded Objects now: 24239.
+Total: 24.750000 ms (FindLiveObjects: 2.810000 ms CreateObjectMapping: 1.742500 ms MarkObjects: 15.574700 ms  DeleteObjects: 0.313900 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 0 unused Assets to reduce memory usage. Loaded Objects now: 24239.
+Total: 15.875701 ms (FindLiveObjects: 2.026800 ms CreateObjectMapping: 1.469000 ms MarkObjects: 10.082701 ms  DeleteObjects: 0.143600 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24232.
+Total: 20.917200 ms (FindLiveObjects: 3.094700 ms CreateObjectMapping: 1.945500 ms MarkObjects: 13.371099 ms  DeleteObjects: 0.333000 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 1 unused Assets to reduce memory usage. Loaded Objects now: 24499.
+Total: 20.837502 ms (FindLiveObjects: 2.957400 ms CreateObjectMapping: 2.041900 ms MarkObjects: 13.502800 ms  DeleteObjects: 0.155200 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 13 unused Assets to reduce memory usage. Loaded Objects now: 24337.
+Total: 23.805500 ms (FindLiveObjects: 3.305400 ms CreateObjectMapping: 1.858800 ms MarkObjects: 16.254000 ms  DeleteObjects: 0.263600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 11 unused Assets to reduce memory usage. Loaded Objects now: 24686.
+Total: 21.700600 ms (FindLiveObjects: 4.701200 ms CreateObjectMapping: 1.856400 ms MarkObjects: 12.213400 ms  DeleteObjects: 0.528000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24513.
+Total: 20.915899 ms (FindLiveObjects: 2.431000 ms CreateObjectMapping: 1.947300 ms MarkObjects: 13.871800 ms  DeleteObjects: 0.363500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24662.
+Total: 21.273401 ms (FindLiveObjects: 2.872300 ms CreateObjectMapping: 1.917900 ms MarkObjects: 13.564700 ms  DeleteObjects: 0.616300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24501.
+Total: 20.488600 ms (FindLiveObjects: 2.369200 ms CreateObjectMapping: 1.969400 ms MarkObjects: 12.968900 ms  DeleteObjects: 0.570100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24679.
+Total: 21.038700 ms (FindLiveObjects: 2.427400 ms CreateObjectMapping: 1.835800 ms MarkObjects: 14.139700 ms  DeleteObjects: 0.362500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24512.
+Total: 21.203701 ms (FindLiveObjects: 2.276300 ms CreateObjectMapping: 1.898400 ms MarkObjects: 14.368199 ms  DeleteObjects: 0.361900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 26 unused Assets to reduce memory usage. Loaded Objects now: 24720.
+Total: 21.518501 ms (FindLiveObjects: 2.447100 ms CreateObjectMapping: 1.957300 ms MarkObjects: 14.201800 ms  DeleteObjects: 0.405200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24544.
+Total: 20.819099 ms (FindLiveObjects: 2.371300 ms CreateObjectMapping: 1.795800 ms MarkObjects: 14.011700 ms  DeleteObjects: 0.380500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 24737.
+Total: 21.420101 ms (FindLiveObjects: 2.230900 ms CreateObjectMapping: 1.890200 ms MarkObjects: 14.669500 ms  DeleteObjects: 0.364500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 21 unused Assets to reduce memory usage. Loaded Objects now: 24553.
+Total: 21.182899 ms (FindLiveObjects: 2.228800 ms CreateObjectMapping: 1.761000 ms MarkObjects: 14.571300 ms  DeleteObjects: 0.362900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24897.
+Total: 21.364899 ms (FindLiveObjects: 2.574200 ms CreateObjectMapping: 1.963500 ms MarkObjects: 13.284700 ms  DeleteObjects: 0.640000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24629.
+Total: 22.384602 ms (FindLiveObjects: 2.284300 ms CreateObjectMapping: 2.014500 ms MarkObjects: 15.120000 ms  DeleteObjects: 0.361600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24972.
+Total: 22.632401 ms (FindLiveObjects: 2.341000 ms CreateObjectMapping: 2.159600 ms MarkObjects: 15.515500 ms  DeleteObjects: 0.365600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24655.
+Total: 22.484699 ms (FindLiveObjects: 2.490900 ms CreateObjectMapping: 2.030400 ms MarkObjects: 15.023800 ms  DeleteObjects: 0.381000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24939.
+Total: 21.349199 ms (FindLiveObjects: 2.599600 ms CreateObjectMapping: 1.841500 ms MarkObjects: 14.295400 ms  DeleteObjects: 0.329000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24642.
+Total: 22.842901 ms (FindLiveObjects: 2.520700 ms CreateObjectMapping: 1.824400 ms MarkObjects: 15.773600 ms  DeleteObjects: 0.424400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24921.
+Total: 22.268801 ms (FindLiveObjects: 3.281700 ms CreateObjectMapping: 1.953300 ms MarkObjects: 14.263700 ms  DeleteObjects: 0.326100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24633.
+Total: 21.366100 ms (FindLiveObjects: 2.299800 ms CreateObjectMapping: 1.960200 ms MarkObjects: 14.492300 ms  DeleteObjects: 0.360800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24920.
+Total: 21.355299 ms (FindLiveObjects: 2.362700 ms CreateObjectMapping: 2.062100 ms MarkObjects: 14.136300 ms  DeleteObjects: 0.338400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24633.
+Total: 19.694500 ms (FindLiveObjects: 2.810000 ms CreateObjectMapping: 1.357600 ms MarkObjects: 12.854500 ms  DeleteObjects: 0.341900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24919.
+Total: 21.129400 ms (FindLiveObjects: 2.347600 ms CreateObjectMapping: 1.849700 ms MarkObjects: 14.000400 ms  DeleteObjects: 0.642600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24638.
+Total: 22.272100 ms (FindLiveObjects: 2.514200 ms CreateObjectMapping: 2.093000 ms MarkObjects: 14.924399 ms  DeleteObjects: 0.421700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 24927.
+Total: 21.117802 ms (FindLiveObjects: 3.750200 ms CreateObjectMapping: 1.825400 ms MarkObjects: 12.830700 ms  DeleteObjects: 0.431800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24633.
+Total: 21.607300 ms (FindLiveObjects: 2.707600 ms CreateObjectMapping: 1.966800 ms MarkObjects: 14.230300 ms  DeleteObjects: 0.450100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24919.
+Total: 22.133200 ms (FindLiveObjects: 2.396300 ms CreateObjectMapping: 2.019400 ms MarkObjects: 15.009600 ms  DeleteObjects: 0.418100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24633.
+Total: 21.692400 ms (FindLiveObjects: 2.505400 ms CreateObjectMapping: 1.890900 ms MarkObjects: 14.689600 ms  DeleteObjects: 0.356200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24932.
+Total: 19.723000 ms (FindLiveObjects: 2.224900 ms CreateObjectMapping: 1.426200 ms MarkObjects: 12.812799 ms  DeleteObjects: 0.589100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24639.
+Total: 20.912901 ms (FindLiveObjects: 2.496700 ms CreateObjectMapping: 2.014300 ms MarkObjects: 13.448400 ms  DeleteObjects: 0.592800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25190.
+Total: 21.390499 ms (FindLiveObjects: 2.487300 ms CreateObjectMapping: 1.989500 ms MarkObjects: 14.279600 ms  DeleteObjects: 0.363900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24780.
+Total: 21.277901 ms (FindLiveObjects: 2.243800 ms CreateObjectMapping: 1.826700 ms MarkObjects: 14.445900 ms  DeleteObjects: 0.524400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25197.
+Total: 21.781200 ms (FindLiveObjects: 2.312200 ms CreateObjectMapping: 2.039400 ms MarkObjects: 14.486200 ms  DeleteObjects: 0.361600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 14 unused Assets to reduce memory usage. Loaded Objects now: 24799.
+Total: 20.875801 ms (FindLiveObjects: 3.426200 ms CreateObjectMapping: 1.781300 ms MarkObjects: 13.209999 ms  DeleteObjects: 0.175400 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24780.
+Total: 23.549599 ms (FindLiveObjects: 2.543900 ms CreateObjectMapping: 1.956800 ms MarkObjects: 16.469299 ms  DeleteObjects: 0.318000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25186.
+Total: 22.685200 ms (FindLiveObjects: 2.376900 ms CreateObjectMapping: 2.290900 ms MarkObjects: 15.180800 ms  DeleteObjects: 0.368900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24769.
+Total: 20.301201 ms (FindLiveObjects: 2.195500 ms CreateObjectMapping: 1.812800 ms MarkObjects: 12.928901 ms  DeleteObjects: 0.573800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25070.
+Total: 21.008900 ms (FindLiveObjects: 2.251700 ms CreateObjectMapping: 1.915400 ms MarkObjects: 14.189400 ms  DeleteObjects: 0.377100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24735.
+Total: 23.485201 ms (FindLiveObjects: 2.606900 ms CreateObjectMapping: 2.060600 ms MarkObjects: 15.969500 ms  DeleteObjects: 0.382600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24984.
+Total: 23.483700 ms (FindLiveObjects: 2.271800 ms CreateObjectMapping: 1.945400 ms MarkObjects: 16.399801 ms  DeleteObjects: 0.360100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24676.
+Total: 21.122499 ms (FindLiveObjects: 2.437600 ms CreateObjectMapping: 1.891300 ms MarkObjects: 14.171900 ms  DeleteObjects: 0.348600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25009.
+Total: 21.267900 ms (FindLiveObjects: 2.385600 ms CreateObjectMapping: 1.970300 ms MarkObjects: 14.269800 ms  DeleteObjects: 0.351600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24677.
+Total: 20.796700 ms (FindLiveObjects: 2.353100 ms CreateObjectMapping: 1.841100 ms MarkObjects: 13.932700 ms  DeleteObjects: 0.352200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25249.
+Total: 21.520498 ms (FindLiveObjects: 2.342500 ms CreateObjectMapping: 1.779300 ms MarkObjects: 14.599300 ms  DeleteObjects: 0.366600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 26 unused Assets to reduce memory usage. Loaded Objects now: 24806.
+Total: 22.898701 ms (FindLiveObjects: 2.452500 ms CreateObjectMapping: 1.823600 ms MarkObjects: 15.602400 ms  DeleteObjects: 0.443900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 11 unused Assets to reduce memory usage. Loaded Objects now: 25086.
+Total: 21.664700 ms (FindLiveObjects: 2.593200 ms CreateObjectMapping: 1.807300 ms MarkObjects: 13.798400 ms  DeleteObjects: 0.827900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24748.
+Total: 43.183502 ms (FindLiveObjects: 3.470800 ms CreateObjectMapping: 2.967000 ms MarkObjects: 32.674599 ms  DeleteObjects: 0.485900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25086.
+Total: 22.832001 ms (FindLiveObjects: 3.086600 ms CreateObjectMapping: 1.859800 ms MarkObjects: 15.127800 ms  DeleteObjects: 0.357800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24728.
+Total: 21.414398 ms (FindLiveObjects: 2.311400 ms CreateObjectMapping: 1.764000 ms MarkObjects: 14.645000 ms  DeleteObjects: 0.404300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25181.
+Total: 22.616001 ms (FindLiveObjects: 3.537600 ms CreateObjectMapping: 1.808000 ms MarkObjects: 14.422999 ms  DeleteObjects: 0.359900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24784.
+Total: 22.683701 ms (FindLiveObjects: 2.462700 ms CreateObjectMapping: 1.781500 ms MarkObjects: 15.642000 ms  DeleteObjects: 0.551800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25195.
+Total: 21.920099 ms (FindLiveObjects: 2.859400 ms CreateObjectMapping: 1.779100 ms MarkObjects: 14.456300 ms  DeleteObjects: 0.354800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24789.
+Total: 21.693800 ms (FindLiveObjects: 2.511300 ms CreateObjectMapping: 2.099200 ms MarkObjects: 14.348801 ms  DeleteObjects: 0.349800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24934.
+Total: 21.561300 ms (FindLiveObjects: 2.670600 ms CreateObjectMapping: 1.852200 ms MarkObjects: 14.091200 ms  DeleteObjects: 0.357700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24665.
+Total: 23.466702 ms (FindLiveObjects: 2.142500 ms CreateObjectMapping: 1.856900 ms MarkObjects: 16.543100 ms  DeleteObjects: 0.366000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24864.
+Total: 21.658600 ms (FindLiveObjects: 2.428000 ms CreateObjectMapping: 1.843200 ms MarkObjects: 14.656401 ms  DeleteObjects: 0.365200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24618.
+Total: 21.018702 ms (FindLiveObjects: 2.160900 ms CreateObjectMapping: 1.857000 ms MarkObjects: 14.304600 ms  DeleteObjects: 0.363500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24830.
+Total: 20.918001 ms (FindLiveObjects: 2.221600 ms CreateObjectMapping: 1.672500 ms MarkObjects: 14.250700 ms  DeleteObjects: 0.464100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24597.
+Total: 20.511599 ms (FindLiveObjects: 2.280300 ms CreateObjectMapping: 1.768300 ms MarkObjects: 13.098700 ms  DeleteObjects: 0.753800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24856.
+Total: 21.134199 ms (FindLiveObjects: 2.234200 ms CreateObjectMapping: 1.960800 ms MarkObjects: 14.279400 ms  DeleteObjects: 0.382100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24606.
+Total: 21.118299 ms (FindLiveObjects: 2.486200 ms CreateObjectMapping: 1.983300 ms MarkObjects: 13.642700 ms  DeleteObjects: 0.659500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24771.
+Total: 22.456400 ms (FindLiveObjects: 2.308900 ms CreateObjectMapping: 2.307700 ms MarkObjects: 15.042801 ms  DeleteObjects: 0.499200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24566.
+Total: 21.167700 ms (FindLiveObjects: 2.474000 ms CreateObjectMapping: 2.158700 ms MarkObjects: 13.644400 ms  DeleteObjects: 0.534000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24796.
+Total: 21.935801 ms (FindLiveObjects: 2.539300 ms CreateObjectMapping: 1.927000 ms MarkObjects: 14.876700 ms  DeleteObjects: 0.373000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24580.
+Total: 20.510500 ms (FindLiveObjects: 2.308600 ms CreateObjectMapping: 1.759900 ms MarkObjects: 13.145500 ms  DeleteObjects: 0.698400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 44 unused Assets to reduce memory usage. Loaded Objects now: 24809.
+Total: 22.155199 ms (FindLiveObjects: 2.546600 ms CreateObjectMapping: 2.010200 ms MarkObjects: 14.581800 ms  DeleteObjects: 0.486800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 14 unused Assets to reduce memory usage. Loaded Objects now: 24629.
+Total: 20.695400 ms (FindLiveObjects: 3.193200 ms CreateObjectMapping: 1.858700 ms MarkObjects: 13.203000 ms  DeleteObjects: 0.167600 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24609.
+Total: 22.677799 ms (FindLiveObjects: 2.388000 ms CreateObjectMapping: 1.820700 ms MarkObjects: 16.017500 ms  DeleteObjects: 0.307400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 26 unused Assets to reduce memory usage. Loaded Objects now: 24903.
+Total: 21.997099 ms (FindLiveObjects: 2.640500 ms CreateObjectMapping: 2.095200 ms MarkObjects: 14.507999 ms  DeleteObjects: 0.417500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24649.
+Total: 20.543800 ms (FindLiveObjects: 2.331300 ms CreateObjectMapping: 1.689100 ms MarkObjects: 13.716201 ms  DeleteObjects: 0.372700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24901.
+Total: 22.028400 ms (FindLiveObjects: 2.608500 ms CreateObjectMapping: 1.987600 ms MarkObjects: 14.769600 ms  DeleteObjects: 0.381100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24652.
+Total: 21.026300 ms (FindLiveObjects: 2.480700 ms CreateObjectMapping: 1.836200 ms MarkObjects: 14.062400 ms  DeleteObjects: 0.357800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25037.
+Total: 22.036200 ms (FindLiveObjects: 2.580400 ms CreateObjectMapping: 1.967200 ms MarkObjects: 14.825300 ms  DeleteObjects: 0.379300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24716.
+Total: 21.395401 ms (FindLiveObjects: 2.312400 ms CreateObjectMapping: 1.946400 ms MarkObjects: 14.396800 ms  DeleteObjects: 0.391100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24973.
+Total: 20.974001 ms (FindLiveObjects: 2.412600 ms CreateObjectMapping: 2.020300 ms MarkObjects: 13.760799 ms  DeleteObjects: 0.369000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24682.
+Total: 22.337000 ms (FindLiveObjects: 2.590600 ms CreateObjectMapping: 1.498500 ms MarkObjects: 15.637400 ms  DeleteObjects: 0.343900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25054.
+Total: 21.500200 ms (FindLiveObjects: 2.559900 ms CreateObjectMapping: 2.125400 ms MarkObjects: 14.072701 ms  DeleteObjects: 0.485300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24712.
+Total: 22.122599 ms (FindLiveObjects: 2.721300 ms CreateObjectMapping: 1.948400 ms MarkObjects: 14.666200 ms  DeleteObjects: 0.350200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25088.
+Total: 22.152800 ms (FindLiveObjects: 2.447700 ms CreateObjectMapping: 1.807000 ms MarkObjects: 15.214400 ms  DeleteObjects: 0.379800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24731.
+Total: 21.148499 ms (FindLiveObjects: 2.173500 ms CreateObjectMapping: 1.772200 ms MarkObjects: 14.243600 ms  DeleteObjects: 0.472900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25067.
+Total: 21.100100 ms (FindLiveObjects: 2.240200 ms CreateObjectMapping: 1.783100 ms MarkObjects: 13.957900 ms  DeleteObjects: 0.810900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24722.
+Total: 22.728600 ms (FindLiveObjects: 2.340100 ms CreateObjectMapping: 1.971500 ms MarkObjects: 15.541500 ms  DeleteObjects: 0.356900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25046.
+Total: 21.892500 ms (FindLiveObjects: 3.009000 ms CreateObjectMapping: 1.882000 ms MarkObjects: 14.044600 ms  DeleteObjects: 0.356000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24713.
+Total: 20.658800 ms (FindLiveObjects: 2.394300 ms CreateObjectMapping: 1.456800 ms MarkObjects: 14.027000 ms  DeleteObjects: 0.346800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25166.
+Total: 23.478100 ms (FindLiveObjects: 2.332800 ms CreateObjectMapping: 1.800800 ms MarkObjects: 16.749599 ms  DeleteObjects: 0.362400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24781.
+Total: 21.127899 ms (FindLiveObjects: 2.226800 ms CreateObjectMapping: 1.804300 ms MarkObjects: 14.459000 ms  DeleteObjects: 0.344300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25141.
+Total: 21.123800 ms (FindLiveObjects: 2.422800 ms CreateObjectMapping: 1.786900 ms MarkObjects: 13.983701 ms  DeleteObjects: 0.618100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24779.
+Total: 22.128302 ms (FindLiveObjects: 2.219200 ms CreateObjectMapping: 2.072800 ms MarkObjects: 15.111400 ms  DeleteObjects: 0.354200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25111.
+Total: 25.423500 ms (FindLiveObjects: 2.278500 ms CreateObjectMapping: 2.092900 ms MarkObjects: 16.551601 ms  DeleteObjects: 0.506200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24742.
+Total: 21.360199 ms (FindLiveObjects: 2.592300 ms CreateObjectMapping: 1.984000 ms MarkObjects: 14.061300 ms  DeleteObjects: 0.357500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 25101.
+Total: 22.532101 ms (FindLiveObjects: 2.412800 ms CreateObjectMapping: 2.024000 ms MarkObjects: 15.457900 ms  DeleteObjects: 0.364300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24740.
+Total: 20.861101 ms (FindLiveObjects: 2.257300 ms CreateObjectMapping: 1.998300 ms MarkObjects: 13.638300 ms  DeleteObjects: 0.392700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25099.
+Total: 21.688101 ms (FindLiveObjects: 2.321900 ms CreateObjectMapping: 1.951800 ms MarkObjects: 14.485000 ms  DeleteObjects: 0.533600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24750.
+Total: 20.811001 ms (FindLiveObjects: 2.417300 ms CreateObjectMapping: 1.610800 ms MarkObjects: 13.770201 ms  DeleteObjects: 0.377500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 25101.
+Total: 22.784300 ms (FindLiveObjects: 4.024700 ms CreateObjectMapping: 2.258000 ms MarkObjects: 13.861000 ms  DeleteObjects: 0.390300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24740.
+Total: 22.272400 ms (FindLiveObjects: 2.606800 ms CreateObjectMapping: 1.804300 ms MarkObjects: 15.052500 ms  DeleteObjects: 0.489800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25098.
+Total: 21.043800 ms (FindLiveObjects: 2.849400 ms CreateObjectMapping: 1.877400 ms MarkObjects: 13.691800 ms  DeleteObjects: 0.361400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24740.
+Total: 21.676899 ms (FindLiveObjects: 2.520700 ms CreateObjectMapping: 1.884000 ms MarkObjects: 14.534300 ms  DeleteObjects: 0.410400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25225.
+Total: 22.662600 ms (FindLiveObjects: 2.382400 ms CreateObjectMapping: 1.954100 ms MarkObjects: 15.678801 ms  DeleteObjects: 0.371000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24791.
+Total: 20.613199 ms (FindLiveObjects: 2.324700 ms CreateObjectMapping: 1.358600 ms MarkObjects: 13.169900 ms  DeleteObjects: 0.726500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25224.
+Total: 21.976999 ms (FindLiveObjects: 2.733400 ms CreateObjectMapping: 1.929300 ms MarkObjects: 14.507800 ms  DeleteObjects: 0.353100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24791.
+Total: 26.734701 ms (FindLiveObjects: 2.523200 ms CreateObjectMapping: 2.150800 ms MarkObjects: 19.070999 ms  DeleteObjects: 0.399400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25181.
+Total: 21.600800 ms (FindLiveObjects: 3.048400 ms CreateObjectMapping: 1.904100 ms MarkObjects: 13.966700 ms  DeleteObjects: 0.335800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 14 unused Assets to reduce memory usage. Loaded Objects now: 24786.
+Total: 24.848999 ms (FindLiveObjects: 4.150700 ms CreateObjectMapping: 2.375300 ms MarkObjects: 15.769900 ms  DeleteObjects: 0.188300 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24770.
+Total: 21.455700 ms (FindLiveObjects: 2.455800 ms CreateObjectMapping: 2.179800 ms MarkObjects: 14.349100 ms  DeleteObjects: 0.314200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25151.
+Total: 22.170300 ms (FindLiveObjects: 2.473400 ms CreateObjectMapping: 2.090400 ms MarkObjects: 14.992499 ms  DeleteObjects: 0.334600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24756.
+Total: 21.302200 ms (FindLiveObjects: 2.141300 ms CreateObjectMapping: 1.736000 ms MarkObjects: 14.565801 ms  DeleteObjects: 0.349500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25167.
+Total: 21.782999 ms (FindLiveObjects: 2.314900 ms CreateObjectMapping: 1.879000 ms MarkObjects: 15.004000 ms  DeleteObjects: 0.341500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24767.
+Total: 22.222700 ms (FindLiveObjects: 2.803600 ms CreateObjectMapping: 2.127500 ms MarkObjects: 14.627199 ms  DeleteObjects: 0.344200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25122.
+Total: 21.218199 ms (FindLiveObjects: 2.346200 ms CreateObjectMapping: 1.786300 ms MarkObjects: 13.898000 ms  DeleteObjects: 0.578500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24747.
+Total: 27.559900 ms (FindLiveObjects: 3.275000 ms CreateObjectMapping: 2.621000 ms MarkObjects: 18.425301 ms  DeleteObjects: 0.559100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25214.
+Total: 21.210899 ms (FindLiveObjects: 2.259000 ms CreateObjectMapping: 1.798000 ms MarkObjects: 14.193300 ms  DeleteObjects: 0.550400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24791.
+Total: 22.503599 ms (FindLiveObjects: 2.218300 ms CreateObjectMapping: 1.849100 ms MarkObjects: 15.665600 ms  DeleteObjects: 0.343500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25245.
+Total: 21.934799 ms (FindLiveObjects: 2.711400 ms CreateObjectMapping: 1.771700 ms MarkObjects: 14.609400 ms  DeleteObjects: 0.360800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24809.
+Total: 22.419600 ms (FindLiveObjects: 2.547600 ms CreateObjectMapping: 1.935400 ms MarkObjects: 15.155601 ms  DeleteObjects: 0.347400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 25217.
+Total: 21.676600 ms (FindLiveObjects: 2.362100 ms CreateObjectMapping: 1.875400 ms MarkObjects: 14.758300 ms  DeleteObjects: 0.359600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24795.
+Total: 22.987301 ms (FindLiveObjects: 2.367200 ms CreateObjectMapping: 1.856900 ms MarkObjects: 15.877800 ms  DeleteObjects: 0.354200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25214.
+Total: 21.903099 ms (FindLiveObjects: 3.030700 ms CreateObjectMapping: 1.986500 ms MarkObjects: 14.267700 ms  DeleteObjects: 0.353400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24795.
+Total: 21.315500 ms (FindLiveObjects: 2.350600 ms CreateObjectMapping: 1.758600 ms MarkObjects: 14.501700 ms  DeleteObjects: 0.360100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25215.
+Total: 18.997702 ms (FindLiveObjects: 2.264000 ms CreateObjectMapping: 1.263000 ms MarkObjects: 11.187500 ms  DeleteObjects: 0.366400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24795.
+Total: 22.322300 ms (FindLiveObjects: 2.276900 ms CreateObjectMapping: 1.765000 ms MarkObjects: 15.298301 ms  DeleteObjects: 0.346400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25261.
+Total: 21.443800 ms (FindLiveObjects: 2.329500 ms CreateObjectMapping: 1.996200 ms MarkObjects: 14.488800 ms  DeleteObjects: 0.357100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24826.
+Total: 23.396000 ms (FindLiveObjects: 2.517700 ms CreateObjectMapping: 2.198500 ms MarkObjects: 16.055302 ms  DeleteObjects: 0.354200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25239.
+Total: 21.552601 ms (FindLiveObjects: 3.375900 ms CreateObjectMapping: 1.476200 ms MarkObjects: 13.998899 ms  DeleteObjects: 0.356800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24815.
+Total: 34.064503 ms (FindLiveObjects: 3.925900 ms CreateObjectMapping: 2.416800 ms MarkObjects: 23.190699 ms  DeleteObjects: 0.770200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25408.
+Total: 21.793098 ms (FindLiveObjects: 2.503800 ms CreateObjectMapping: 1.945800 ms MarkObjects: 14.651799 ms  DeleteObjects: 0.365600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24900.
+Total: 23.269400 ms (FindLiveObjects: 2.668000 ms CreateObjectMapping: 1.806600 ms MarkObjects: 15.909500 ms  DeleteObjects: 0.386700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25529.
+Total: 22.762600 ms (FindLiveObjects: 2.616200 ms CreateObjectMapping: 1.914700 ms MarkObjects: 15.610300 ms  DeleteObjects: 0.362400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 24951.
+Total: 23.041300 ms (FindLiveObjects: 2.462800 ms CreateObjectMapping: 1.987600 ms MarkObjects: 15.941299 ms  DeleteObjects: 0.387000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 27 unused Assets to reduce memory usage. Loaded Objects now: 24767.
+Total: 21.183699 ms (FindLiveObjects: 2.526000 ms CreateObjectMapping: 1.822500 ms MarkObjects: 13.506500 ms  DeleteObjects: 0.830600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24606.
+Total: 21.600901 ms (FindLiveObjects: 2.473100 ms CreateObjectMapping: 1.782900 ms MarkObjects: 14.608001 ms  DeleteObjects: 0.347600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24845.
+Total: 21.871201 ms (FindLiveObjects: 2.319600 ms CreateObjectMapping: 1.879000 ms MarkObjects: 15.033700 ms  DeleteObjects: 0.369900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 14 unused Assets to reduce memory usage. Loaded Objects now: 24657.
+Total: 20.758600 ms (FindLiveObjects: 2.396300 ms CreateObjectMapping: 1.911200 ms MarkObjects: 13.900000 ms  DeleteObjects: 0.238000 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24642.
+Total: 21.666801 ms (FindLiveObjects: 2.748900 ms CreateObjectMapping: 1.808300 ms MarkObjects: 14.526000 ms  DeleteObjects: 0.432100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 26 unused Assets to reduce memory usage. Loaded Objects now: 24828.
+Total: 22.508999 ms (FindLiveObjects: 2.729400 ms CreateObjectMapping: 1.909600 ms MarkObjects: 14.311700 ms  DeleteObjects: 0.483800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24634.
+Total: 20.765600 ms (FindLiveObjects: 2.603800 ms CreateObjectMapping: 1.775500 ms MarkObjects: 13.760500 ms  DeleteObjects: 0.348400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24880.
+Total: 22.563400 ms (FindLiveObjects: 3.332300 ms CreateObjectMapping: 1.815800 ms MarkObjects: 14.808399 ms  DeleteObjects: 0.357100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 19 unused Assets to reduce memory usage. Loaded Objects now: 24664.
+Total: 20.653200 ms (FindLiveObjects: 2.286700 ms CreateObjectMapping: 1.886000 ms MarkObjects: 13.753200 ms  DeleteObjects: 0.354500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24790.
+Total: 20.966002 ms (FindLiveObjects: 2.279900 ms CreateObjectMapping: 1.931100 ms MarkObjects: 14.114700 ms  DeleteObjects: 0.359100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24622.
+Total: 20.767899 ms (FindLiveObjects: 2.268000 ms CreateObjectMapping: 1.756700 ms MarkObjects: 13.934900 ms  DeleteObjects: 0.511700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24834.
+Total: 22.678099 ms (FindLiveObjects: 3.696800 ms CreateObjectMapping: 1.973900 ms MarkObjects: 14.387400 ms  DeleteObjects: 0.366800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24634.
+Total: 24.194101 ms (FindLiveObjects: 2.491800 ms CreateObjectMapping: 2.409600 ms MarkObjects: 16.701199 ms  DeleteObjects: 0.345000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24817.
+Total: 21.798300 ms (FindLiveObjects: 2.341900 ms CreateObjectMapping: 1.888100 ms MarkObjects: 14.809700 ms  DeleteObjects: 0.353700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24629.
+Total: 23.332100 ms (FindLiveObjects: 3.974000 ms CreateObjectMapping: 2.010000 ms MarkObjects: 14.719800 ms  DeleteObjects: 0.343800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24853.
+Total: 22.028500 ms (FindLiveObjects: 3.017000 ms CreateObjectMapping: 1.961100 ms MarkObjects: 14.270700 ms  DeleteObjects: 0.354100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24645.
+Total: 21.181099 ms (FindLiveObjects: 2.307300 ms CreateObjectMapping: 1.747500 ms MarkObjects: 14.420099 ms  DeleteObjects: 0.346100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24815.
+Total: 21.604500 ms (FindLiveObjects: 2.497000 ms CreateObjectMapping: 1.754800 ms MarkObjects: 14.435200 ms  DeleteObjects: 0.515400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24629.
+Total: 21.561600 ms (FindLiveObjects: 2.548700 ms CreateObjectMapping: 1.802600 ms MarkObjects: 14.562100 ms  DeleteObjects: 0.348100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 26 unused Assets to reduce memory usage. Loaded Objects now: 24859.
+Total: 22.221500 ms (FindLiveObjects: 3.110300 ms CreateObjectMapping: 1.793100 ms MarkObjects: 14.467299 ms  DeleteObjects: 0.401600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24664.
+Total: 21.847601 ms (FindLiveObjects: 2.328600 ms CreateObjectMapping: 1.749000 ms MarkObjects: 14.894000 ms  DeleteObjects: 0.424000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24877.
+Total: 20.924601 ms (FindLiveObjects: 2.357100 ms CreateObjectMapping: 1.790400 ms MarkObjects: 13.966400 ms  DeleteObjects: 0.354900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24662.
+Total: 21.931700 ms (FindLiveObjects: 2.560700 ms CreateObjectMapping: 1.943800 ms MarkObjects: 14.613500 ms  DeleteObjects: 0.350700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 24897.
+Total: 22.063499 ms (FindLiveObjects: 3.175100 ms CreateObjectMapping: 1.829700 ms MarkObjects: 14.445801 ms  DeleteObjects: 0.356000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24668.
+Total: 21.636299 ms (FindLiveObjects: 2.227000 ms CreateObjectMapping: 1.938900 ms MarkObjects: 14.679900 ms  DeleteObjects: 0.348500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 132 unused Assets to reduce memory usage. Loaded Objects now: 25178.
+Total: 23.259699 ms (FindLiveObjects: 2.261500 ms CreateObjectMapping: 1.956500 ms MarkObjects: 15.643499 ms  DeleteObjects: 0.827800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24922.
+Total: 20.084700 ms (FindLiveObjects: 2.174200 ms CreateObjectMapping: 1.361000 ms MarkObjects: 13.850300 ms  DeleteObjects: 0.339900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25286.
+Total: 21.981800 ms (FindLiveObjects: 2.507700 ms CreateObjectMapping: 1.898500 ms MarkObjects: 14.833500 ms  DeleteObjects: 0.364600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24914.
+Total: 21.898201 ms (FindLiveObjects: 2.257200 ms CreateObjectMapping: 1.774200 ms MarkObjects: 15.072700 ms  DeleteObjects: 0.376600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 7 unused Assets to reduce memory usage. Loaded Objects now: 25543.
+Total: 28.071800 ms (FindLiveObjects: 3.493500 ms CreateObjectMapping: 3.242400 ms MarkObjects: 18.620699 ms  DeleteObjects: 0.378700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 27 unused Assets to reduce memory usage. Loaded Objects now: 25019.
+Total: 30.013100 ms (FindLiveObjects: 3.816900 ms CreateObjectMapping: 2.608900 ms MarkObjects: 20.465599 ms  DeleteObjects: 0.651800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 13 unused Assets to reduce memory usage. Loaded Objects now: 25540.
+Total: 23.497000 ms (FindLiveObjects: 3.042900 ms CreateObjectMapping: 2.097400 ms MarkObjects: 15.666600 ms  DeleteObjects: 0.433800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 24 unused Assets to reduce memory usage. Loaded Objects now: 25019.
+Total: 22.337399 ms (FindLiveObjects: 2.476600 ms CreateObjectMapping: 2.114600 ms MarkObjects: 15.012100 ms  DeleteObjects: 0.422300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 11 unused Assets to reduce memory usage. Loaded Objects now: 25272.
+Total: 23.088900 ms (FindLiveObjects: 2.566200 ms CreateObjectMapping: 2.042300 ms MarkObjects: 15.549001 ms  DeleteObjects: 0.552400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 24878.
+Total: 20.775101 ms (FindLiveObjects: 2.447800 ms CreateObjectMapping: 1.778300 ms MarkObjects: 13.816000 ms  DeleteObjects: 0.432200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 25379.
+Total: 21.769100 ms (FindLiveObjects: 3.526800 ms CreateObjectMapping: 1.943500 ms MarkObjects: 12.264800 ms  DeleteObjects: 0.380300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 16 unused Assets to reduce memory usage. Loaded Objects now: 24939.
+Total: 21.261000 ms (FindLiveObjects: 2.362400 ms CreateObjectMapping: 1.759200 ms MarkObjects: 14.509400 ms  DeleteObjects: 0.178700 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 24923.
+Total: 22.308300 ms (FindLiveObjects: 2.627500 ms CreateObjectMapping: 1.977900 ms MarkObjects: 15.194400 ms  DeleteObjects: 0.309000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 25889.
+Total: 22.714899 ms (FindLiveObjects: 2.802000 ms CreateObjectMapping: 2.162300 ms MarkObjects: 15.126201 ms  DeleteObjects: 0.372200 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 25179.
+Total: 21.658201 ms (FindLiveObjects: 2.335500 ms CreateObjectMapping: 1.934800 ms MarkObjects: 14.752100 ms  DeleteObjects: 0.364500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 26070.
+Total: 22.656401 ms (FindLiveObjects: 2.283100 ms CreateObjectMapping: 1.856000 ms MarkObjects: 15.802401 ms  DeleteObjects: 0.381500 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 20 unused Assets to reduce memory usage. Loaded Objects now: 25274.
+Total: 22.086800 ms (FindLiveObjects: 2.465600 ms CreateObjectMapping: 1.780000 ms MarkObjects: 15.018500 ms  DeleteObjects: 0.365300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26123.
+Total: 22.310499 ms (FindLiveObjects: 2.205300 ms CreateObjectMapping: 1.581100 ms MarkObjects: 15.664900 ms  DeleteObjects: 0.388800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 25329.
+Total: 22.171000 ms (FindLiveObjects: 2.782600 ms CreateObjectMapping: 1.826800 ms MarkObjects: 14.910900 ms  DeleteObjects: 0.399700 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26165.
+Total: 21.195900 ms (FindLiveObjects: 2.348800 ms CreateObjectMapping: 1.640500 ms MarkObjects: 14.491400 ms  DeleteObjects: 0.436900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 25357.
+Total: 22.042301 ms (FindLiveObjects: 2.304300 ms CreateObjectMapping: 1.780900 ms MarkObjects: 15.172200 ms  DeleteObjects: 0.361300 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26256.
+Total: 22.565100 ms (FindLiveObjects: 2.821400 ms CreateObjectMapping: 1.977300 ms MarkObjects: 15.140800 ms  DeleteObjects: 0.378400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 25345.
+Total: 23.115101 ms (FindLiveObjects: 3.088900 ms CreateObjectMapping: 2.044000 ms MarkObjects: 15.311400 ms  DeleteObjects: 0.402900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26139.
+Total: 22.886301 ms (FindLiveObjects: 2.487100 ms CreateObjectMapping: 1.938700 ms MarkObjects: 15.802700 ms  DeleteObjects: 0.372600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 18 unused Assets to reduce memory usage. Loaded Objects now: 25318.
+Total: 22.162600 ms (FindLiveObjects: 2.474700 ms CreateObjectMapping: 1.785300 ms MarkObjects: 15.266500 ms  DeleteObjects: 0.385100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26400.
+Total: 25.882799 ms (FindLiveObjects: 2.885700 ms CreateObjectMapping: 1.870600 ms MarkObjects: 18.118101 ms  DeleteObjects: 0.489900 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 22 unused Assets to reduce memory usage. Loaded Objects now: 25430.
+Total: 21.204599 ms (FindLiveObjects: 2.388200 ms CreateObjectMapping: 1.474900 ms MarkObjects: 14.389700 ms  DeleteObjects: 0.517800 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26314.
+Total: 21.973999 ms (FindLiveObjects: 2.546700 ms CreateObjectMapping: 1.367700 ms MarkObjects: 15.440100 ms  DeleteObjects: 0.371100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 22 unused Assets to reduce memory usage. Loaded Objects now: 25385.
+Total: 22.396200 ms (FindLiveObjects: 2.297300 ms CreateObjectMapping: 1.954600 ms MarkObjects: 15.263900 ms  DeleteObjects: 0.602100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26136.
+Total: 22.465101 ms (FindLiveObjects: 2.704500 ms CreateObjectMapping: 1.838200 ms MarkObjects: 15.222200 ms  DeleteObjects: 0.367000 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 22 unused Assets to reduce memory usage. Loaded Objects now: 25295.
+Total: 21.369600 ms (FindLiveObjects: 2.446100 ms CreateObjectMapping: 1.885300 ms MarkObjects: 14.348300 ms  DeleteObjects: 0.427600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 8 unused Assets to reduce memory usage. Loaded Objects now: 26136.
+Total: 22.649200 ms (FindLiveObjects: 2.702900 ms CreateObjectMapping: 1.885300 ms MarkObjects: 15.302300 ms  DeleteObjects: 0.354600 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 4 unused Assets to reduce memory usage. Loaded Objects now: 26150.
+Total: 24.950399 ms (FindLiveObjects: 2.578700 ms CreateObjectMapping: 1.866600 ms MarkObjects: 17.830200 ms  DeleteObjects: 0.433400 ms)
+
+UnloadTime: 30.339100 ms
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 1816 unused Assets to reduce memory usage. Loaded Objects now: 15579.
+Total: 18.452700 ms (FindLiveObjects: 1.797600 ms CreateObjectMapping: 1.733900 ms MarkObjects: 7.179100 ms  DeleteObjects: 5.426400 ms)
+
+UnloadTime: 5.437000 ms
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 431 unused Assets to reduce memory usage. Loaded Objects now: 15182.
+Total: 12.246100 ms (FindLiveObjects: 1.614200 ms CreateObjectMapping: 0.824400 ms MarkObjects: 6.472300 ms  DeleteObjects: 0.911600 ms)
+
+UnloadTime: 5.419200 ms
+Unloading 2 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 207 unused Assets to reduce memory usage. Loaded Objects now: 17203.
+Total: 15.900800 ms (FindLiveObjects: 1.592800 ms CreateObjectMapping: 1.331500 ms MarkObjects: 9.398900 ms  DeleteObjects: 0.789100 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0 / Dirty serialized files: 0)
+
+Unloading 1451 unused Assets to reduce memory usage. Loaded Objects now: 18115.
+Total: 17.599899 ms (FindLiveObjects: 1.501000 ms CreateObjectMapping: 1.014200 ms MarkObjects: 10.878901 ms  DeleteObjects: 1.912000 ms)
+
