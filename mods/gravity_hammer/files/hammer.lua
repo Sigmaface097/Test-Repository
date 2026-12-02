@@ -1,6 +1,6 @@
 -- Gravity Hammer / Гравитационный молот
 -- Состояния: fly -> slam -> pull -> blast -> return
--- Всё считается на кадр, состояние хранится в VariableStorageComponent самого молота,
+-- Состояние хранится в VariableStorageComponent самого молота,
 -- поэтому на экране может быть несколько молотов одновременно.
 
 dofile_once( "data/scripts/lib/utilities.lua" )
@@ -47,6 +47,29 @@ local function set_num( entity, key, value )
 	else
 		ComponentSetValue2( comp, "value_float", value )
 	end
+end
+
+----------------------------------------------------------------------
+-- притяжение: та же схема, что у ванильных гравитационных полей —
+-- PhysicsApplyForceOnArea с колбэком, сила пропорциональна массе тела
+----------------------------------------------------------------------
+GH_CX, GH_CY, GH_R, GH_STR = 0, 0, 0, 0
+
+function gravity_hammer_pull_force( body_id, body_mass, body_x, body_y, body_vel_x, body_vel_y, body_vel_angular )
+	local dx, dy = GH_CX - body_x, GH_CY - body_y
+	local d = math.sqrt( dx * dx + dy * dy )
+	if d < 60 or d > GH_R then
+		return body_x, body_y, 0, 0, 0
+	end
+
+	local falloff = 1.0 - d / GH_R
+	local f = GH_STR * falloff
+
+	-- к центру + подъём, чтобы туши не просто ползли, а взлетали в воронку
+	local fx = dx / d * f
+	local fy = dy / d * f - f * 0.35
+
+	return body_x, body_y, fx * 0.11 * body_mass, fy * 0.11 * body_mass, 0
 end
 
 ----------------------------------------------------------------------
@@ -103,7 +126,7 @@ if state == "fly" then
 		emit( "data/entities/particles/particle_explosion/explosion_flare_blue_small.xml", 0, 0 )
 	end
 
-	-- проверка «молот застрял / коснулся земли»: позиция не меняется 3 кадра подряд
+	-- молот застрял / коснулся земли: позиция не меняется 2 кадра подряд
 	local last_y = get_num( eid, "gh_last_y", y )
 	local last_x = get_num( eid, "gh_last_x", x )
 	local still  = get_num( eid, "gh_still", 0 )
@@ -122,81 +145,89 @@ if state == "fly" then
 	end
 
 ----------------------------------------------------------------------
--- 2) УДАР: остановка, пыль, тряска; молот вминается в грунт
+-- 2) УДАР: настоящий кратер от взрыва движка + молот проседает в него
 ----------------------------------------------------------------------
 elseif state == "slam" then
 
 	if vel ~= nil then ComponentSetValueVector2( vel, "mVelocity", 0, 0 ) end
 
 	if age == 1 then
-		-- фиксируем угол, чтобы молот «застрял» под наклоном
 		rotate( spin )
 		GamePlaySound( "data/audio/Desktop/misc.bank", "misc/temple_collapse", x, y )
-		GameScreenshake( 14 )
+		GameScreenshake( 16 )
+
+		-- вмятина: движковый взрыв с hole_enabled, без урона
+		EntityLoad( "mods/gravity_hammer/files/blast_small.xml", x, y + 6 )
+
 		emit( "data/entities/particles/dust_explosion.xml", 0, 0 )
 		emit( "data/entities/particles/particle_explosion/explosion_flare_medium.xml", 0, 0 )
-		if ConvertMaterialOnAreaInstantly ~= nil then
-			pcall( ConvertMaterialOnAreaInstantly, x, y + 4, 8, "air" )
-		end
 		emit( "data/entities/particles/particle_explosion/explosion_flare_blue.xml", 0, 0 )
-		for i = 1, 4 do
+		for i = 1, 5 do
 			emit( "data/entities/particles/particle_explosion/base_spark_trail.xml",
-				math.random( -18, 18 ), math.random( -14, 6 ) )
+				math.random( -22, 22 ), math.random( -16, 6 ) )
 		end
 	end
 
-	-- немного вдавливаем в землю
-	if age <= 10 and vel ~= nil then
-		PhysicsApplyForce( eid, 0, 140 )
+	-- проседание в выбитую воронку (грунт уже выгрызен взрывом)
+	if age >= 2 and age <= 16 then
+		local sink = 1.15
+		EntitySetTransform( eid, x, y + sink, spin, 1, 1 )
 	end
-	if age == 10 then
+
+	if age == 14 then
 		emit( "data/entities/particles/particle_explosion/dust_cloud_gray.xml", 0, -4 )
 	end
 
-	if age > 20 then
+	if age > 22 then
 		set_str( eid, "gh_state", "pull" )
 		set_num( eid, "gh_age", 0 )
 	end
 
 ----------------------------------------------------------------------
--- 3) ПРИТЯЖЕНИЕ: воронка, врагов тащит к точке удара
+-- 3) ПРИТЯЖЕНИЕ: воронка, врагов реально тащит к точке удара
 ----------------------------------------------------------------------
 elseif state == "pull" then
 
-	local RADIUS = 300
+	local RADIUS = 330
 	local power  = 1.0
 
-	-- пульсация на последних кадрах — «заряжается»
-	if age > 45 then power = 1.0 + ( age - 45 ) * 0.06 end
+	if age > 46 then power = 1.0 + ( age - 46 ) * 0.07 end          -- разгон к взрыву
 
+	-- 1) физические тела (основной канал, как в ванильных гравиполях)
+	GH_CX, GH_CY, GH_R = x, y, RADIUS
+	GH_STR = 700 * power
+	PhysicsApplyForceOnArea( gravity_hammer_pull_force, eid, x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS )
+
+	-- 2) второй канал: ведём скорость к «орбите» вокруг молота —
+	--    так тварей не проносит мимо, они закручиваются и висят в воронке
 	for _, enemy in ipairs( EntityGetInRadiusWithTag( x, y, RADIUS, "enemy" ) or {} ) do
 		local ex, ey = EntityGetTransform( enemy )
 		local dx, dy = x - ex, y - ey
 		local d = math.sqrt( dx * dx + dy * dy )
-		if d > 6 and d < RADIUS then
+		if d > 8 and d < RADIUS then
+			local tx, ty = dx / d, dy / d                      -- единичный вектор к молоту
 			local falloff = 1.0 - d / RADIUS
-			local f = 340 * falloff * power
-			-- к центру + закручивание по орбите
-			PhysicsApplyForce( enemy, dx / d * f, dy / d * f - 25 * falloff )
-			PhysicsApplyForce( enemy, -dy / d * f * 0.35, dx / d * f * 0.35 )
+			local radial  = math.min( 300, d * 2.4 ) * power    -- скорость сближения
+			local swirl   = 55 * falloff                        -- закручивание по орбите
 
-			-- дополнительный «магнитный» подхват скорости для тяжёлых туш
 			local evel = EntityGetComponent( enemy, "VelocityComponent" )
 			if evel ~= nil then
 				for _, comp in ipairs( evel ) do
 					local evx, evy = ComponentGetValueVector2( comp, "mVelocity" )
+					local vr = evx * tx + evy * ty                  -- радиальная составляющая
+					local tvx, tvy = evx - vr * tx, evy - vr * ty   -- тангенциальная
 					ComponentSetValueVector2( comp, "mVelocity",
-						evx + dx / d * 2.2 * falloff,
-						evy + dy / d * 2.2 * falloff )
+						tvx * 0.86 + tx * radial - ty * swirl,
+						tvy * 0.86 + ty * radial + tx * swirl - 26 * falloff )
 				end
 			end
 		end
 	end
 
-	-- визуал воронки
+	-- визуал воронки: искры по спирали и вспышки
 	if age % 2 == 0 then
-		local a = math.random() * math.pi * 2
-		local r = 40 + math.random() * 200
+		local a = ( age * 0.55 ) % ( math.pi * 2 ) + math.random() * 0.6
+		local r = 40 + math.random() * 230
 		emit( "data/entities/particles/particle_explosion/base_spark_trail.xml",
 			math.cos( a ) * r, math.sin( a ) * r * 0.7 )
 	end
@@ -208,61 +239,58 @@ elseif state == "pull" then
 		GamePlaySound( "data/audio/Desktop/projectiles.bank", "projectiles/magic/create", x, y )
 	end
 
-	-- свет пульсирует
+	-- свет пульсирует и разгорается
 	local lights = EntityGetComponent( eid, "LightComponent" )
 	if lights ~= nil then
-		local lr = 150 + math.sin( age * 0.35 ) * 70 + ( age > 45 and ( age - 45 ) * 6 or 0 )
+		local lr = 170 + math.sin( age * 0.35 ) * 70 + ( age > 46 and ( age - 46 ) * 8 or 0 )
 		ComponentSetValue2( lights[1], "radius", lr )
 	end
 
-	if age > 62 then
+	if age > 66 then
 		set_str( eid, "gh_state", "blast" )
 		set_num( eid, "gh_age", 0 )
 	end
 
 ----------------------------------------------------------------------
--- 4) ВЗРЫВ: сносит всё в радиусе, вырывает воронку
+-- 4) ВЗРЫВ: движковый взрыв с кратером + урон и отброс врагам
 ----------------------------------------------------------------------
 elseif state == "blast" then
 
-	local RADIUS = 190
+	local RADIUS = 210
 
 	if age == 1 then
 		GamePlaySound( "data/audio/Desktop/explosion.bank", "explosions/magic_rocket_big", x, y )
-		GameScreenshake( 34 )
+		GameScreenshake( 40 )
 
-		-- воронка (если движок даёт функцию — иначе просто пропускаем)
-		if ConvertMaterialOnAreaInstantly ~= nil then
-			pcall( ConvertMaterialOnAreaInstantly, x, y, 22, "air" )
-		end
+		-- настоящий взрыв: кратер 68 px, обломки, искры (урон берём на себя)
+		EntityLoad( "mods/gravity_hammer/files/blast_big.xml", x, y )
 
 		emit( "data/entities/particles/particle_explosion/explosion_flare.xml", 0, -6 )
 		emit( "data/entities/particles/particle_explosion/explosion_flare_blue.xml", 0, -6 )
 		emit( "data/entities/particles/particle_explosion/explosion_smoke_gunpowder.xml", 0, -8 )
 		emit( "data/entities/particles/image_emitters/image_explosion.xml", 0, -6 )
-		for i = 1, 6 do
+		for i = 1, 8 do
 			emit( "data/entities/particles/particle_explosion/base_spark_trail.xml",
-				math.random( -40, 40 ), math.random( -34, 12 ) )
+				math.random( -46, 46 ), math.random( -40, 14 ) )
 		end
 
-		-- урон + отброс врагов
 		for _, enemy in ipairs( EntityGetInRadiusWithTag( x, y, RADIUS, "enemy" ) or {} ) do
 			EntityInflictDamage( enemy, 2.6, "DAMAGE_PROJECTILE", "", "NONE", 0, 0, eid )
 			local ex, ey = EntityGetTransform( enemy )
 			local dx, dy = ex - x, ey - y
 			local d = math.sqrt( dx * dx + dy * dy ) + 0.01
-			local f = 260 * ( 1.0 - math.min( d, RADIUS ) / RADIUS ) + 60
-			PhysicsApplyForce( enemy, dx / d * f, dy / d * f - 40 )
+			local f = 300 * ( 1.0 - math.min( d, RADIUS ) / RADIUS ) + 70
+			PhysicsApplyForce( enemy, dx / d * f, dy / d * f - 45 )
 		end
 	end
 
-	if age > 16 then
+	if age > 18 then
 		set_str( eid, "gh_state", "return" )
 		set_num( eid, "gh_age", 0 )
 	end
 
 ----------------------------------------------------------------------
--- 5) ВОЗВРАТ: вырывается из земли и летит в руку
+-- 5) ВОЗВРАТ: вырывается из воронки и летит в руку
 ----------------------------------------------------------------------
 elseif state == "return" then
 
@@ -271,9 +299,7 @@ elseif state == "return" then
 		if vel ~= nil then
 			ComponentSetValue2( vel, "gravity_y", 0 )
 		end
-		if ConvertMaterialOnAreaInstantly ~= nil then
-			pcall( ConvertMaterialOnAreaInstantly, x, y, 10, "air" )
-		end
+		emit( "data/entities/particles/particle_explosion/dust_cloud_gray.xml", 0, 0 )
 	end
 
 	local players = EntityGetWithTag( "player_unit" )
