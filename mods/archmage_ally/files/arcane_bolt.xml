@@ -1,0 +1,58 @@
+<Entity tags="projectile,archmage_bolt">
+
+	<VelocityComponent
+		gravity_y="0"
+		mass="0.2"
+		air_friction="0.0">
+	</VelocityComponent>
+
+	<ProjectileComponent
+		lifetime="240"
+		damage="0.0"
+		do_moveto_update="1"
+		penetrate_entities="0"
+		on_collision_die="0">
+	</ProjectileComponent>
+
+	<SpriteComponent
+		alpha="1"
+		image_file="mods/archmage_ally/files/gfx/bolt.png"
+		offset_x="5"
+		offset_y="5"
+		additive="1"
+		z_index="1">
+	</SpriteComponent>
+
+	<LightComponent
+		enabled="1"
+		r="120"
+		g="210"
+		b="255"
+		radius="110"
+		fade_out_time="0.2">
+	</LightComponent>
+
+	<ParticleEmitterComponent
+		emitted_material_name="plasma_fading"
+		lifetime_min="0.2"
+		lifetime_max="0.45"
+		emission_interval_min_frames="1"
+		emission_interval_max_frames="2"
+		count_min="1"
+		count_max="1"
+		area_circle_radius.min="1"
+		area_circle_radius.max="3"
+		gravity.y="0.0"
+		render_on_grid="1"
+		fade_based_on_lifetime="1"
+		is_emitting="1">
+	</ParticleEmitterComponent>
+
+	<LuaComponent
+		script_source_file="mods/archmage_ally/files/arcane_bolt.lua"
+		execute_every_n_frame="1"
+		execute_on_added="1"
+		remove_after_executed="0">
+	</LuaComponent>
+
+</Entity>
