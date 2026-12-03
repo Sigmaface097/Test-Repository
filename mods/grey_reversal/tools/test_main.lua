@@ -30,6 +30,40 @@ G = {
 		MULT = { 1, 0.4, 0.2, 1 },
 		RED = { 1, 0.2, 0.2, 1 },
 	},
+	SETTINGS = { volumes = { SFX = { 0.5, true } } },
+}
+
+-- LÖVE: аудио и чтение файлов мода
+played_audio = {}
+love = {
+	audio = {
+		newSource = function(decoder, kind)
+			local src = { decoder = decoder, kind = kind }
+			function src:clone()
+				local inst = { volume = 1, pitch = nil, played = false }
+				function inst:setVolume(v) self.volume = v end
+				function inst:setPitch(p) self.pitch = p end
+				function inst:play() self.played = true; table.insert(played_audio, self) end
+				return inst
+			end
+			return src
+		end,
+	},
+	sound = {
+		newDecoder = function(data) return { data = data } end,
+	},
+	filesystem = {
+		newFileData = function(bytes, name) return { bytes = bytes, name = name } end,
+	},
+}
+NFS = {
+	read = function(kind, path)
+		if type(path) == "string" and path:find("grey_", 1, true) then
+			return { path = path }
+		end
+		return nil
+	end,
+	getNormalizedPath = function(p) return p end,
 }
 
 function play_sound(code, per, vol)
@@ -64,6 +98,8 @@ function Game:start_run(args) self.started = (self.started or 0) + 1 end
 SMODS = {
 	current_mod = { prefix = "greyrev", id = "grey_reversal" },
 	Atlases = {},
+	NFS = NFS,
+	current_mod = { prefix = "greyrev", id = "grey_reversal", path = "mods/grey_reversal/" },
 	Atlas = function(t) table.insert(captured.atlases, t) return t end,
 	Sound = function(t) table.insert(captured.sounds, t) return t end,
 	Joker = function(t) table.insert(captured.jokers, t) return t end,
@@ -88,12 +124,8 @@ eq("атлас path", atl.jokers and atl.jokers.path, "jokers.png")
 check("есть атлас иконки", atl.modicon ~= nil)
 eq("иконка 256x256", atl.modicon and atl.modicon.px * atl.modicon.py, 65536)
 
-eq("#звуков", #captured.sounds, 3)
-local snd = {}
-for _, s in ipairs(captured.sounds) do snd[s.key] = s.path end
-eq("звук up", snd.grey_up, "grey_up.wav")
-eq("звук hit", snd.grey_hit, "grey_hit.wav")
-eq("звук tick", snd.grey_tick, "grey_tick.wav")
+eq("звуки не идут через SMODS.Sound", #captured.sounds, 0)
+check("есть свой звуковой слой (love.audio)", type(love.audio.newSource) == "function")
 
 eq("#джокеров", #captured.jokers, 1)
 local J = captured.jokers[1]
@@ -118,7 +150,8 @@ local card = new_card()
 local r = J:calculate(card, { pre_discard = true })
 eq("сброс даёт 1.5", card.ability.extra.xmult, 1.5)
 eq("сообщение сброса", r and r.message, "X1.5")
-check("сработал звук up", played[#played] and played[#played].code == "grey_up", played[#played] and played[#played].code)
+eq("прозвучал звук апгрейда", #played_audio, 1)
+eq("громкость учитывает настройки игры", math.floor(played_audio[1].volume * 100 + 0.5), 43)
 check("джокер дёрнулся", card.juices > 0)
 
 -- три сброса -> 2.5
@@ -127,11 +160,10 @@ J:calculate(card, { pre_discard = true })
 eq("три сброса дают 2.5", card.ability.extra.xmult, 2.5)
 
 -- scoring
+local plays_before_hit = #played_audio
 local s = J:calculate(card, { joker_main = true })
 eq("в руке отдаёт текущий xMult", s and s.x_mult, 2.5)
-local hit_sound = false
-for _, p in ipairs(played) do if p.code == "grey_hit" then hit_sound = true end end
-check("звук удара на разогретом джокере", hit_sound)
+eq("звук удара на разогретом джокере", #played_audio, plays_before_hit + 1)
 
 -- после руки: угасание на 0.25
 local d = J:calculate(card, { after = true })
@@ -269,14 +301,58 @@ local lv_ok = pcall(function()
 end)
 check("loc_vars не падает на любых данных", lv_ok)
 
--- 3. звук без play_sound: джокер работает молча
+-- 3. РЕГРЕССИЯ КРАША: play_sound не должен вызываться никогда.
+-- Именно его ванильный фолбэк на resources/sounds/<code>.ogg ронял игру.
 local saved_play = play_sound
-play_sound = nil
+play_sound = function(code)
+	error("play_sound не должен вызываться, а вызван с " .. tostring(code))
+end
 local silent_card = new_card()
-local silent_ok = pcall(function() J:calculate(silent_card, { pre_discard = true }) end)
-check("сброс без play_sound не падает", silent_ok)
-eq("эффект всё равно начислен", silent_card.ability.extra.xmult, 1.5)
+local silent_ok = pcall(function()
+	J:calculate(silent_card, { pre_discard = true })
+	J:calculate(silent_card, { joker_main = true })
+	J:calculate(silent_card, { after = true })
+end)
+check("джокер не зовёт play_sound (нет краша в корутине)", silent_ok)
+-- +0.5 за сброс, -0.25 после руки
+eq("механика работает и без аудио", silent_card.ability.extra.xmult, 1.25)
 play_sound = saved_play
+
+-- 3a. если nativefs молчит, файл всё равно читается вторым путём
+local saved_nfs_read = NFS.read
+NFS.read = function() return nil end
+local before_fallback = #played_audio
+pcall(function()
+	pcall(dofile, "mods/grey_reversal/main.lua")
+	local c = new_card()
+	J:calculate(c, { pre_discard = true })
+end)
+check("звук читается и без nativefs (через io)", #played_audio > before_fallback)
+NFS.read = saved_nfs_read
+
+-- 3b. битый/отсутствующий файл: тишина вместо падения
+local saved_read = NFS.read
+NFS.read = function() return nil end
+local broken_ok = pcall(function()
+	pcall(dofile, "mods/grey_reversal/main.lua")
+	local c = new_card({ xmult = 3, gain = 0.5, decay = 0.25 })
+	J:calculate(c, { pre_discard = true })
+	J:calculate(c, { joker_main = true })
+	J:calculate(c, { after = true })
+end)
+check("битый звуковой файл не роняет игру", broken_ok)
+NFS.read = saved_read
+
+-- 3c. звук выключен в настройках — не играем
+G.SETTINGS.volumes.SFX = { 0.5, false }
+local before_mute = #played_audio
+pcall(function()
+	pcall(dofile, "mods/grey_reversal/main.lua")
+	local c = new_card()
+	J:calculate(c, { pre_discard = true })
+end)
+eq("при выключенном SFX звука нет", #played_audio, before_mute)
+G.SETTINGS.volumes.SFX = { 0.5, true }
 
 -- 4. перезагрузка мода без SMODS.Sound и SMODS.Atlas
 local saved_sound, saved_atlas = SMODS.Sound, SMODS.Atlas

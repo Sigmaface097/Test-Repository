@@ -22,7 +22,17 @@ ALLOWED_TAGS = {
 problems = []
 
 src = open(MAIN, encoding="utf-8").read()
-for tag in set(re.findall(r"\{(X?[A-Za-z_]+:[a-z_]+)", src)):
+
+
+def strip_comments(text):
+    """Убираем комментарии, чтобы линт не ругался на упоминания в тексте."""
+    text = re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)
+    text = re.sub(r"--[^\n]*", "", text)
+    return text
+
+
+code = strip_comments(src)
+for tag in set(re.findall(r"\{(X?[A-Za-z_]+:[a-z_]+)", code)):
     if tag not in ALLOWED_TAGS:
         problems.append(f"main.lua: неизвестный тег локализации {{{tag}}}")
 
@@ -42,11 +52,22 @@ for rel in (
 for pattern, why in (
     (r"\berror\s*\(", "явный error() в моде"),
     (r"assert\s*\(", "assert() в моде"),
-    (r"love\.", "прямой вызов love.* (вне LÖVE-контекста)"),
+    # Именно play_sound ронял игру: без источника в SMODS_Sounds он уходит
+    # в фолбэк resources/sounds/<код>.ogg, которого не существует.
+    (r"\bplay_sound\s*\(", "вызов play_sound (риск краша в звуковом менеджере)"),
+    (r"SMODS\.Sound\s*[{(]", "регистрация через SMODS.Sound (нужен свой звуковой слой)"),
+    (r"resources/sounds", "обращение к ванильным звукам"),
 ):
-    for m in re.finditer(pattern, src):
-        line = src[: m.start()].count("\n") + 1
+    for m in re.finditer(pattern, code):
+        line = code[: m.start()].count("\n") + 1
         problems.append(f"main.lua:{line}: {why}")
+
+if problems:
+    print("\n".join("  ЛИНТ " + p for p in problems))
+    print(f"\nлинт: {len(problems)} проблем")
+    sys.exit(1)
+if "love.audio.newSource" not in code:
+    problems.append("main.lua: нет собственной загрузки звука через love.audio.newSource")
 
 if problems:
     print("\n".join("  ЛИНТ " + p for p in problems))

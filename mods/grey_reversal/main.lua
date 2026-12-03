@@ -82,30 +82,115 @@ local function init()
 	end
 
 	----------------------------------------------------------------- звуки
-	-- Синтезированы в tools/make_sfx.py: обратный свелл, тяжёлый удар, тик.
-	-- В игре источник звука регистрируется по «сырому» ключу (sound_code),
-	-- без префикса мода, поэтому play_sound зовётся ровно тем же именем.
+	--[[ Своя звуковая подсистема вместо SMODS.Sound.
+
+	     Почему не SMODS.Sound: если Steamodded по какой-то причине не поднял
+	     источник в SMODS_Sounds (сбой чтения файла, порядок инициализации,
+	     несовпадение ключа), play_sound() уходит в ванильный фолбэк и пытается
+	     открыть resources/sounds/<код>.ogg. Такого файла нет — и игра падает
+	     в корутине звукового менеджера, где pcall уже не спасает.
+
+	     Здесь файлы читаются сами (nativefs) и декодируются LÖVE напрямую:
+	     ноль зависимости от внутренностей Steamodded, полный контроль над
+	     громкостью, питчем и наложением звуков. ]]
 	local sound_files = {
 		grey_up = "grey_up.wav",
 		grey_hit = "grey_hit.wav",
 		grey_tick = "grey_tick.wav",
 	}
-	local sound_ok = {}
+	local sound_sources = {}  -- key -> love Source-шаблон для клонирования
+	local sound_attempts = {} -- key -> сколько раз пробовали поднять файл
 
-	if SMODS.Sound then
-		for key, file in pairs(sound_files) do
-			sound_ok[key] = pcall(SMODS.Sound, { key = key, path = file })
-			if not sound_ok[key] then log("не удалось загрузить звук " .. file, true) end
-		end
-	else
-		log("SMODS.Sound недоступен — звуки будут молчать")
+	-- Путь к папке мода фиксируем сейчас: SMODS.current_mod живёт только во
+	-- время загрузки, в игре он уже nil (на этом легко обжечься).
+	local MOD_PATH = (SMODS.current_mod and SMODS.current_mod.path)
+		or (SMODS.Mods and SMODS.Mods["grey_reversal"] and SMODS.Mods["grey_reversal"].path)
+
+	local function mod_path_now()
+		if MOD_PATH then return MOD_PATH end
+		local mod = SMODS.Mods and SMODS.Mods["grey_reversal"]
+		return mod and mod.path
 	end
 
-	-- Безопасный вызов звука: если файл не поднялся, джокер работает молча.
+	local function sound_file_path(name)
+		local base = mod_path_now()
+		if not base then return nil end
+		local path = base .. "assets/sounds/" .. name
+		local nfs = SMODS.NFS or NFS
+		if nfs and nfs.getNormalizedPath then
+			path = safe(nfs.getNormalizedPath, path) or path
+		end
+		return path
+	end
+
+	-- Загрузка файла: читаем через nativefs (как это делает Steamodded) и
+	-- декодируем LÖVE. До трёх попыток — вдруг первый кадр ещё слишком ранний.
+	local function get_source(key)
+		if sound_sources[key] then return sound_sources[key] end
+		if (sound_attempts[key] or 0) >= 3 then return nil end
+		sound_attempts[key] = (sound_attempts[key] or 0) + 1
+
+		local ok, src = pcall(function()
+			local name = sound_files[key]
+			if not name then return nil end
+			local path = sound_file_path(name)
+			if not path then return nil end
+
+			-- путь 1: nativefs, как это делает сам Steamodded
+			local nfs = SMODS.NFS or NFS
+			local data = nfs and nfs.read and nfs.read("data", path) or nil
+
+			-- путь 2: обычное чтение байтов (если nativefs недоступен/сломан)
+			if not data and type(io) == "table" and io.open then
+				local f = io.open(path, "rb")
+				if f then
+					local bytes = f:read("*a")
+					f:close()
+					if bytes and #bytes > 0 and love.filesystem and love.filesystem.newFileData then
+						data = love.filesystem.newFileData(bytes, name)
+					end
+				end
+			end
+			if not data then return nil end
+
+			local decoder = love.sound.newDecoder(data)
+			if not decoder then return nil end
+			return love.audio.newSource(decoder, "static")
+		end)
+
+		if ok and src then
+			sound_sources[key] = src
+			return src
+		end
+
+		if sound_attempts[key] >= 3 then
+			log("звук " .. tostring(sound_files[key] or key) .. " не поднялся — будет тишина")
+		end
+		return nil
+	end
+
+	-- Громкость SFX из настроек игры; поддерживаем и число, и пару {vol, on}.
+	local function game_volume()
+		local sv = G and G.SETTINGS and G.SETTINGS.volumes and G.SETTINGS.volumes.SFX
+		if type(sv) == "number" then return sv end
+		if type(sv) == "table" then
+			if sv[2] == false then return 0 end
+			if type(sv[1]) == "number" then return sv[1] end
+		end
+		return 1
+	end
+
 	local function sfx(key, vol)
-		if not sound_ok[key] then return end
-		if type(play_sound) ~= "function" then return end
-		pcall(play_sound, key, 1, vol or 1)
+		local src = get_source(key)
+		if not src then return end
+		pcall(function()
+			local v = (vol or 1) * game_volume()
+			if v <= 0 then return end
+			local s = src:clone()
+			s:setVolume(math.min(1, v))
+			s:setPitch(1)
+			s:play()
+		end)
 	end
 
 	----------------------------------------------------------------- джокер
