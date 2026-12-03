@@ -100,6 +100,7 @@ SMODS = {
 	Atlases = {},
 	NFS = NFS,
 	current_mod = { prefix = "greyrev", id = "grey_reversal", path = "mods/grey_reversal/" },
+	Mods = { grey_reversal = { path = "mods/grey_reversal/", prefix = "greyrev" } },
 	Atlas = function(t) table.insert(captured.atlases, t) return t end,
 	Sound = function(t) table.insert(captured.sounds, t) return t end,
 	Joker = function(t) table.insert(captured.jokers, t) return t end,
@@ -329,6 +330,18 @@ pcall(function()
 end)
 check("звук читается и без nativefs (через io)", #played_audio > before_fallback)
 NFS.read = saved_nfs_read
+
+-- 3a2. в игре SMODS.current_mod уже nil — путь должен браться иначе
+local saved_cm = SMODS.current_mod
+SMODS.current_mod = nil
+local before_nomod = #played_audio
+pcall(function()
+	pcall(dofile, "mods/grey_reversal/main.lua")
+	local c = new_card()
+	J:calculate(c, { pre_discard = true })
+end)
+check("звук работает без SMODS.current_mod", #played_audio > before_nomod)
+SMODS.current_mod = saved_cm
 
 -- 3b. битый/отсутствующий файл: тишина вместо падения
 local saved_read = NFS.read

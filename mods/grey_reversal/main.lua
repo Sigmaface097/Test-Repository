@@ -193,6 +193,22 @@ local function init()
 		end)
 	end
 
+	-- Предзагрузка: поднимаем файлы сразу и повторяем на ближайшем тике.
+	-- Так первое срабатывание в бою не тратит время на чтение и декодирование,
+	-- а если ранний старт не удался — попытка повторится, когда игра готова.
+	for key in pairs(sound_files) do safe(get_source, key) end
+	safe(function()
+		if G and G.E_MANAGER then
+			G.E_MANAGER:add_event(Event({
+				trigger = "immediate",
+				func = function()
+					for key in pairs(sound_files) do safe(get_source, key) end
+					return true
+				end,
+			}))
+		end
+	end)
+
 	----------------------------------------------------------------- джокер
 	-- Внутренняя логика. Вынесена отдельно, чтобы снаружи её можно было
 	-- обернуть в pcall и не уронить игру даже при неожиданных данных.
