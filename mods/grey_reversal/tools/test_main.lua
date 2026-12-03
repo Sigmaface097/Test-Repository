@@ -38,10 +38,39 @@ end
 
 function localize(...) return "loc" end
 
+-- старт забега: стойка, менеджер событий, мультиплеерный add_card
+granted = {}
+Event = function(t) return t end
+G.jokers = {
+	cards = {},
+	emplace = function(self, c) table.insert(self.cards, c) end,
+}
+G.P_CENTERS = {}
+events = {}
+G.E_MANAGER = { add_event = function(self, e) table.insert(events, e) end }
+function flush(limit)
+	limit = limit or 32
+	local n = 0
+	while #events > 0 and n < limit do
+		local e = table.remove(events, 1)
+		n = n + 1
+		if e and e.func then e.func() end
+	end
+end
+
+Game = {}
+function Game:start_run(args) self.started = (self.started or 0) + 1 end
+
 SMODS = {
 	Atlas = function(t) table.insert(captured.atlases, t) return t end,
 	Sound = function(t) table.insert(captured.sounds, t) return t end,
 	Joker = function(t) table.insert(captured.jokers, t) return t end,
+	add_card = function(t)
+		local card = { config = { center = { key = t.key } } }
+		table.insert(granted, t.key)
+		t.area:emplace(card)
+		return card
+	end,
 }
 
 dofile("mods/grey_reversal/main.lua")
@@ -130,6 +159,62 @@ local lv = J:loc_vars(J, nil, card)
 check("loc_vars вернул 3 переменные", lv and lv.vars and #lv.vars == 3)
 local lv_nil = J:loc_vars(J, nil, nil)
 check("loc_vars не падает без карты", lv_nil and lv_nil.vars and #lv_nil.vars == 3)
+
+---------------------------------------------------------------- старт забега
+local KEY = "j_greyrev_grey_reversal"
+G.P_CENTERS[KEY] = { original_key = "grey_reversal", key = KEY }
+
+local function reset_run(keep_cards)
+	G.GAME = {}
+	if not keep_cards then G.jokers.cards = {} end
+end
+
+reset_run(false)
+Game:start_run({})
+eq("выдача отложена до следующего тика", #G.jokers.cards, 0)
+flush()
+eq("джокер выдан на старте", #granted, 1)
+eq("выдан правильный ключ", granted[1], KEY)
+eq("джокер в стойке", #G.jokers.cards, 1)
+check("флаг забега выставлен", G.GAME.greyrev_granted == true)
+
+-- продолжение того же забега не должно дублировать
+Game:start_run({})
+flush()
+eq("повторный start_run не дублирует", #G.jokers.cards, 1)
+
+-- продали джокер и перезашли: повторно не выдаём (флаг в сейве)
+reset_run(true)
+G.jokers.cards = {}
+G.GAME.greyrev_granted = true
+Game:start_run({})
+flush()
+eq("после продажи не выдаётся снова", #granted, 1)
+
+-- новый забег: старый флаг не мешает
+reset_run(false)
+Game:start_run({})
+flush()
+eq("новый забег получает джокера", #granted, 2)
+eq("в стойке ровно один", #G.jokers.cards, 1)
+
+-- сейв без джокера (забег начат до установки мода) — выдаём
+reset_run(false)
+G.jokers.cards = {}
+Game:start_run({})
+flush()
+eq("старый сейв получает джокера", #granted, 3)
+
+-- забег, где стойки ещё нет: не падаем и дожидаемся её появления
+reset_run(false)
+local saved_area = G.jokers
+G.jokers = nil
+local ok_nil = pcall(function() Game:start_run({}) end)
+check("нет стойки — без падения", ok_nil)
+G.jokers = saved_area
+flush()
+eq("джокер выдан, как только стойка появилась", #granted, 4)
+eq("в стойке ровно один", #G.jokers.cards, 1)
 
 ---------------------------------------------------------------- итог
 print(table.concat(results.log, "\n"))

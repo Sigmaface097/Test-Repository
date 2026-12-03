@@ -129,3 +129,108 @@ SMODS.Joker {
 		end
 	end,
 }
+
+--------------------------------------------------------------------- старт забега
+--[[ Джокер сразу попадает в стойку в начале любой катки (новая игра, испытание,
+     любая колода). Хук ставится поверх Game:start_run — так же делает сам
+     Steamodded, поэтому порядок вызовов безопасен.
+
+     Ключ объекта ищется по original_key, а не хардкодится: Steamodded сам
+     склеивает префиксы мода и класса (j_<prefix>_<key>), и хардкод ломался бы
+     при смене prefix в манифесте. ]]
+local GIVE_AT_START = true
+
+local function find_joker_key()
+	local centers = (G and G.P_CENTERS) or {}
+	for k, v in pairs(centers) do
+		if v and v.original_key == "grey_reversal" then
+			return k
+		end
+	end
+	-- страховка на случай, если original_key не проставился
+	if centers["j_greyrev_grey_reversal"] then
+		return "j_greyrev_grey_reversal"
+	end
+end
+
+local function has_joker(key)
+	if not (G and G.jokers and G.jokers.cards) then return false end
+	for _, c in ipairs(G.jokers.cards) do
+		if c.config and c.config.center and c.config.center.key == key then
+			return true
+		end
+	end
+	return false
+end
+
+local retry_scheduled = false
+
+local function give_joker(args)
+	if not GIVE_AT_START then return end
+	if not (G and G.GAME) then return end
+	if G.GAME.greyrev_granted then return end
+
+	-- продолжаем сохранение: джокер уже должен лежать в стойке
+	local key = find_joker_key()
+	if not key then return end
+
+	if has_joker(key) then
+		G.GAME.greyrev_granted = true
+		return
+	end
+
+	-- бывает, что стойка ещё не создана (быстрый старт, испытания) — ждём кадр
+	if not G.jokers then
+		if not retry_scheduled and G.E_MANAGER then
+			retry_scheduled = true
+			G.E_MANAGER:add_event(Event({
+				trigger = "immediate",
+				func = function()
+					retry_scheduled = false
+					give_joker(args)
+					return true
+				end,
+			}))
+		end
+		return
+	end
+
+	local card
+	if SMODS and SMODS.add_card then
+		card = SMODS.add_card({ key = key, set = "Joker", area = G.jokers })
+	elseif type(create_card) == "function" then
+		card = create_card("Joker", G.jokers, nil, nil, nil, nil, key)
+		if card then
+			card:add_to_deck()
+			G.jokers:emplace(card)
+		end
+	end
+
+	if card then
+		G.GAME.greyrev_granted = true
+	end
+end
+
+if Game and Game.start_run and GIVE_AT_START then
+	local start_run_ref = Game.start_run
+	function Game:start_run(args)
+		start_run_ref(self, args)
+
+		-- Выдаём не в самом start_run, а на ближайшем тике: к этому моменту
+		-- забег, стойка и HUD уже собраны, и карта не попадает в полу-инициализированное состояние.
+		pcall(function()
+			if not (G and G.GAME) then return end
+			if G.E_MANAGER then
+				G.E_MANAGER:add_event(Event({
+					trigger = "immediate",
+					func = function()
+						give_joker(args)
+						return true
+					end,
+				}))
+			else
+				give_joker(args)
+			end
+		end)
+	end
+end
