@@ -55,9 +55,9 @@ eq("атлас path", captured.atlases[1].path, "jokers.png")
 eq("#звуков", #captured.sounds, 3)
 local snd = {}
 for _, s in ipairs(captured.sounds) do snd[s.key] = s.path end
-eq("звук up", snd.up, "grey_up.wav")
-eq("звук hit", snd.hit, "grey_hit.wav")
-eq("звук tick", snd.tick, "grey_tick.wav")
+eq("звук up", snd.grey_up, "grey_up.wav")
+eq("звук hit", snd.grey_hit, "grey_hit.wav")
+eq("звук tick", snd.grey_tick, "grey_tick.wav")
 
 eq("#джокеров", #captured.jokers, 1)
 local J = captured.jokers[1]
@@ -82,7 +82,7 @@ local card = new_card()
 local r = J:calculate(card, { pre_discard = true })
 eq("сброс даёт 1.5", card.ability.extra.xmult, 1.5)
 eq("сообщение сброса", r and r.message, "X1.5")
-check("сработал звук up", played[#played] and played[#played].code == "greyrev_up", played[#played] and played[#played].code)
+check("сработал звук up", played[#played] and played[#played].code == "grey_up", played[#played] and played[#played].code)
 check("джокер дёрнулся", card.juices > 0)
 
 -- три сброса -> 2.5
@@ -94,7 +94,7 @@ eq("три сброса дают 2.5", card.ability.extra.xmult, 2.5)
 local s = J:calculate(card, { joker_main = true })
 eq("в руке отдаёт текущий xMult", s and s.x_mult, 2.5)
 local hit_sound = false
-for _, p in ipairs(played) do if p.code == "greyrev_hit" then hit_sound = true end end
+for _, p in ipairs(played) do if p.code == "grey_hit" then hit_sound = true end end
 check("звук удара на разогретом джокере", hit_sound)
 
 -- после руки: угасание на 0.25

@@ -10,8 +10,6 @@
     tools/make_gfx.py — пиксель-арт, tools/make_sfx.py — звук.
 ]]
 
-local PREFIX = "greyrev"
-
 -- Округление до сотых: иначе 0.1+0.2 и прочие хвосты float лезут в тултип.
 local function round2(x)
 	return math.floor(x * 100 + 0.5) / 100
@@ -33,17 +31,18 @@ SMODS.Atlas {
 --------------------------------------------------------------------- звуки
 -- Синтезированы в tools/make_sfx.py: обратный свелл, тяжёлый удар, тик.
 if SMODS.Sound then
-	-- Steamodded сам добавляет префикс мода: ключ "up" -> звук "greyrev_up".
-	SMODS.Sound { key = "up", path = "grey_up.wav" }
-	SMODS.Sound { key = "hit", path = "grey_hit.wav" }
-	SMODS.Sound { key = "tick", path = "grey_tick.wav" }
+	-- Важно: в игре источник звука регистрируется по «сырому» ключу (sound_code),
+	-- без префикса мода, поэтому play_sound зовётся ровно тем же именем.
+	SMODS.Sound { key = "grey_up", path = "grey_up.wav" }
+	SMODS.Sound { key = "grey_hit", path = "grey_hit.wav" }
+	SMODS.Sound { key = "grey_tick", path = "grey_tick.wav" }
 end
 
 -- Безопасный вызов звука: если файла нет (или SMODS.Sound не загрузился),
 -- джокер продолжает работать молча, а не падает.
 local function sfx(key, vol)
 	if type(play_sound) == "function" then
-		pcall(play_sound, PREFIX .. "_" .. key, 1, vol or 1)
+		pcall(play_sound, "grey_" .. key, 1, vol or 1)
 	end
 end
 
