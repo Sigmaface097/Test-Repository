@@ -144,6 +144,8 @@ G = {
 	},
 	STATE = 0,
 	STATES = { MENU = 1, GAME_OVER = 2, SPLASH = 3, BLIND_SELECT = 4 },
+	STAGE = 0,
+	STAGES = { MENU = 1, RUN = 2 },
 	GAME = {},
 	ROOM = { T = { x = 0, y = 0 } },
 	CARD_W = 71,
@@ -193,6 +195,11 @@ SMODS = {
 	Rarities = {},
 	Gradients = {},
 	get_atlas = function(key) return { name = key } end,
+	get_atlas_sprite_class = function(key) return Sprite end,
+	create_sprite = function(x, y, w, h, atlas, pos, args)
+		REG.sprites = (REG.sprites or 0) + 1
+		return { atlas = atlas, pos = pos }
+	end,
 	-- как в игре: NFS.read(путь) отдаёт содержимое файла
 	NFS = {
 		getNormalizedPath = function(p) return p end,
@@ -372,8 +379,16 @@ eq(deck[#deck].config.center.key, "m_rad_radioactive", "C6 новая карта
 local keypress = love.keypressed
 ok(type(keypress) == "function", "D1 клавиатурный фолбэк поставлен")
 
+-- вне забега меню не открывается
+G.STAGE = G.STAGES.MENU
 keypress("f6", "f6", false)
-ok(G.rad_menu and G.rad_menu.alive, "D2 F6 открывает меню")
+ok(not G.rad_menu, "D2 в главном меню консоль не открывается")
+
+G.STAGE = G.STAGES.RUN
+keypress("f6", "f6", false)
+ok(G.rad_menu and G.rad_menu.alive, "D3 F6 открывает меню в забеге")
+
+ok((REG.sprites or 0) > 0, "D3b спрайты предметов создаются через SMODS.create_sprite")
 
 G.FUNCS.rad_cat({ config = { ref_table = { key = "voucher" } } })
 ok(G.rad_menu and G.rad_menu.alive, "D3 переключение категории пересобирает меню")
@@ -436,6 +451,14 @@ local function count(list, name)
 	return n
 end
 ok(count(REG.plays, "radioactive_loop.wav") >= 1, "E3 музыка играет в забеге")
+
+-- консоль, открытая к концу забега, закрывается вместе с ним
+G.STAGE = G.STAGES.RUN
+keypress("f6", "f6", false)
+ok(G.rad_menu and G.rad_menu.alive, "E3b консоль открыта перед концом забега")
+G.STATE = G.STATES.GAME_OVER
+Game.update(G, 0.02)
+ok(not G.rad_menu, "E3c конец забега закрывает консоль")
 
 G.STATE = G.STATES.MENU
 Game.update(G, 0.02)

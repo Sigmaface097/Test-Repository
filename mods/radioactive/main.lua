@@ -58,11 +58,12 @@ local function init()
 			key = "radioactive_green",
 			interpolation = "trig",
 			cycle = 7,
+			-- зелёный перелив с почти белой вершиной: бейдж «вспыхивает»
 			colours = {
-				{ 0.18, 0.72, 0.30, 1 },
-				{ 0.62, 1.00, 0.45, 1 },
-				{ 0.12, 0.55, 0.24, 1 },
-				{ 0.45, 0.98, 0.62, 1 },
+				{ 0.13, 0.52, 0.22, 1 },
+				{ 0.78, 1.00, 0.80, 1 },
+				{ 0.30, 0.86, 0.38, 1 },
+				{ 0.60, 1.00, 0.55, 1 },
 			},
 		}
 	end) or { 0.35, 0.92, 0.42, 1 }
@@ -349,7 +350,8 @@ local function init()
 	end
 
 	local function volume(kind)
-		local v = G and G.SETTINGS and G.SETTINGS.volumes and G.SETTINGS.volumes[kind]
+		local vols = G and G.SETTINGS and G.SETTINGS.volumes
+		local v = vols and (vols[kind] or vols[kind:lower()] or vols[kind:upper()])
 		if type(v) == "number" then return v end
 		if type(v) == "table" then
 			if v[2] == false then return 0 end
@@ -554,22 +556,39 @@ local function init()
 					local item = items[start_i + row * 5 + col]
 					if item then
 						local sprite = safe(function()
-							local atlas = (SMODS.get_atlas and SMODS.get_atlas(item.atlas))
-								or (G.ASSET_ATLAS and ((item.atlas and G.ASSET_ATLAS[item.atlas]) or G.ASSET_ATLAS["Joker"]))
+							local key = item.atlas or "Joker"
+							local atlas = (SMODS.get_atlas and SMODS.get_atlas(key))
+								or (G.ASSET_ATLAS and (G.ASSET_ATLAS[key] or G.ASSET_ATLAS["Joker"]))
 							if not atlas then return nil end
-							return Sprite(0, 0, 0.34, 0.34, atlas, item.pos or { x = 0, y = 0 })
+							local pos = item.pos or { x = 0, y = 0 }
+							-- SMODS.create_sprite учитывает sprite_args и state-атласы
+							if SMODS.create_sprite then
+								return SMODS.create_sprite(0, 0, 0.34, 0.34, atlas, pos, item.sprite_args)
+							end
+							local cls = (SMODS.get_atlas_sprite_class and SMODS.get_atlas_sprite_class(key)) or Sprite
+							if type(cls) ~= "function" then cls = Sprite end
+							return cls(0, 0, 0.34, 0.34, atlas, pos)
 						end)
+
+						local cell_nodes
 						if sprite then
-							cells[#cells + 1] = {
-								n = G.UIT.C,
-								config = {
-									align = "cm", padding = 0.05, r = 0.08,
-									colour = G.C.BLACK, emboss = 0.04,
-									button = "rad_spawn", ref_table = item,
-								},
-								nodes = { { n = G.UIT.O, config = { object = sprite } } },
-							}
+							cell_nodes = { { n = G.UIT.O, config = { object = sprite } } }
+						else
+							-- без спрайта всё равно даём кнопку: консоль должна работать
+							local label = tostring(item.name or item.key or "?")
+							if #label > 9 then label = label:sub(1, 9) end
+							cell_nodes = { { n = G.UIT.T, config = { text = label, scale = 0.2, colour = G.C.UI.TEXT_LIGHT } } }
 						end
+
+						cells[#cells + 1] = {
+							n = G.UIT.C,
+							config = {
+								align = "cm", padding = 0.05, r = 0.08, minw = 0.7, minh = 0.9,
+								colour = G.C.BLACK, emboss = 0.04,
+								button = "rad_spawn", ref_table = item,
+							},
+							nodes = cell_nodes,
+						}
 					end
 				end
 				if #cells > 0 then
@@ -615,7 +634,17 @@ local function init()
 		end
 	end
 
+	local function in_run()
+		return (G and G.GAME and G.STAGES and G.STAGE == G.STAGES.RUN and G.jokers) and true or false
+	end
+
 	local function open_menu()
+		if not in_run() then
+			-- в главном меню и в лобби раздавать некуда
+			sfx("rad_close.wav", 0.6)
+			log("меню доступно только в забеге")
+			return
+		end
 		browser.open = true
 		browser.page = 1
 		sfx("rad_open.wav", 0.9)
@@ -700,6 +729,8 @@ local function init()
 			if G and G.STATE then
 				if G.STATE == G.STATES.MENU or G.STATE == G.STATES.GAME_OVER then
 					music_stop()
+					-- забег кончился — консоль закрываем, раздавать больше некуда
+					if browser.open then close_menu() end
 				elseif music.enabled and not music.playing and G.GAME and G.STATE ~= G.STATES.SPLASH then
 					music_start()
 				end
