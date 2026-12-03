@@ -1,0 +1,215 @@
+"""Тесты пайплайна VANTA: форматы, геометрия, звук, сборка.
+
+Запуск:  python3 tests/test_pipeline.py
+Тесты не требуют Ikemen GO — проверяют, что движок получит корректные файлы.
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import wave
+from io import BytesIO
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from PIL import Image  # noqa: E402
+
+from tools.art import anims as anim_data  # noqa: E402
+from tools.art.render import AXIS, Pose, clsn_of_mask, render  # noqa: E402
+from tools.audio.synth import SR, build_sfx, music_loop  # noqa: E402
+from tools.mugen.air import AirAction, AirFrame, air_text, parse_air  # noqa: E402
+from tools.mugen.sff import SffPalette, SffSprite, read_sff, write_sff  # noqa: E402
+from tools.mugen.snd import SndSound, encode_wav, read_snd, write_snd  # noqa: E402
+
+FAILS: list[str] = []
+
+
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        FAILS.append(message)
+        print(f"  FAIL {message}")
+    else:
+        print(f"  ok   {message}")
+
+
+# --------------------------------------------------------------------------
+
+def test_sff_roundtrip() -> None:
+    print("SFF: запись и чтение")
+    image = Image.new("RGBA", (9, 7), (200, 40, 90, 255))
+    image.putpixel((0, 0), (0, 0, 0, 0))
+    image.putpixel((8, 6), (1, 2, 3, 128))
+    with tempfile.TemporaryDirectory() as tmp:
+        path = str(Path(tmp) / "t.sff")
+        write_sff(path, [SffSprite(3, 4, image, (5, 6))], [SffPalette(1, 1, [(10, 20, 30)])])
+        data = read_sff(path)
+        check((3, 4) in data.sprites, "спрайт 3,4 читается обратно")
+        restored, axis = data.sprites[(3, 4)]
+        check(axis == (5, 6), "ось спрайта сохраняется")
+        check(restored.size == image.size, "размер спрайта сохраняется")
+        check(restored.tobytes() == image.tobytes(), "пиксели совпадают бит в бит")
+        palette = data.palettes.get((1, 1), b"")
+        check(len(palette) == 1024, "палитра 256 цветов по 4 байта")
+        check(palette[:4] == bytes((0, 0, 0, 0)), "цвет 0 палитры прозрачный")
+        check(palette[4:8] == bytes((10, 20, 30, 255)), "цвет 1 палитры на месте")
+
+
+def test_sff_duplicates() -> None:
+    print("SFF: защита от дубликатов")
+    image = Image.new("RGBA", (2, 2), (1, 2, 3, 255))
+    with tempfile.TemporaryDirectory() as tmp:
+        path = str(Path(tmp) / "t.sff")
+        try:
+            write_sff(path, [SffSprite(1, 1, image), SffSprite(1, 1, image)], [])
+            check(False, "дубликат должен вызывать ошибку")
+        except ValueError:
+            check(True, "дубликат спрайта отклоняется")
+
+
+def test_snd_roundtrip() -> None:
+    print("SND: запись и чтение")
+    wav = encode_wav([0.0, 0.4, -0.4, 0.2] * 200)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = str(Path(tmp) / "t.snd")
+        write_snd(path, [SndSound(0, 0, wav), SndSound(3, 7, wav)])
+        data = read_snd(path)
+        check(set(data.sounds) == {(0, 0), (3, 7)}, "оба звука читаются")
+        check(all(len(v) == len(wav) for v in data.sounds.values()), "длины WAV совпадают")
+        with wave.open(BytesIO(data.sounds[(0, 0)]), "rb") as w:
+            check(w.getsampwidth() == 2 and w.getframerate() == SR, "WAV: 16 бит, нужная частота")
+
+
+def test_air_roundtrip() -> None:
+    print("AIR: генерация и разбор")
+    action = AirAction(
+        number=200,
+        frames=[
+            AirFrame(200, 0, time=3, clsn1=[], clsn2=[(-10, -60, 12, 0)]),
+            AirFrame(200, 1, time=2, clsn1=[(4, -70, 30, -50)], clsn2=[(-10, -60, 20, 0)]),
+        ],
+    )
+    text = air_text([action])
+    parsed = parse_air(text)[200]
+    check(len(parsed.frames) == 2, "два кадра разобраны")
+    check(parsed.frames[0][:5] == (200, 0, 0, 0, 3), "поля кадра не искажены")
+    check(parsed.clsn1_frames[0] == 0, "Clsn1: 0 трактуется как пустой хитбокс")
+    check(parsed.clsn1_boxes[1] == [(4.0, -70.0, 30.0, -50.0)], "координаты хитбокса читаются")
+    check(parsed.clsn2_boxes[0] == [(-10.0, -60.0, 12.0, 0.0)], "координаты хёртбокса читаются")
+
+
+def test_animations() -> None:
+    print("Анимации: кадры, тайминги, хёртбоксы, ступни на полу")
+    animations = anim_data.build_animations()
+    check(len(animations) >= 25, f"анимаций не меньше 25 (есть {len(animations)})")
+
+    bad_time = [
+        (number, index, frame.time)
+        for number, frames in animations.items()
+        for index, frame in enumerate(frames)
+        if frame.time < -1 or frame.time == 0
+    ]
+    check(not bad_time, f"времена кадров корректны ({bad_time[:3]})")
+
+    empty = []
+    feet_off = []
+    for number, frames in animations.items():
+        for index, frame in enumerate(frames):
+            image, mask = render(frame.pose)
+            if mask.getbbox() is None:
+                empty.append((number, index))
+            if number in (0, 11):
+                _x1, _y1, _x2, y2 = mask.getbbox()
+                if y2 < AXIS[1] - 3 or y2 > AXIS[1] + 1:
+                    feet_off.append((number, index, y2))
+    check(not empty, f"каждый кадр что-то рисует (пустых: {empty[:3]})")
+    check(not feet_off, f"в стойке и приседе ступни на полу (отклонения: {feet_off[:3]})")
+
+    frames0 = animations[0]
+    _image, mask = render(frames0[0].pose)
+    boxes = clsn_of_mask(mask)
+    check(len(boxes) == 1, "у стойки ровно один хёртбокс")
+    x1, y1, x2, y2 = boxes[0]
+    check(x2 > x1 and y2 > y1, "хёртбокс не вырожден")
+    check(abs(y2) <= 4, f"низ хёртбокса на уровне ступней (y2={y2})")
+    check(abs(y1) > 70, f"верх хёртбокса покрывает голову (y1={y1})")
+
+    attacks = {200, 210, 220, 230, 1100}
+    for number in attacks:
+        boxes = [f.hitbox for f in animations[number] if f.hitbox]
+        check(bool(boxes), f"у атаки {number} есть активный хитбокс")
+        for box in boxes:
+            x1, y1, x2, y2 = box
+            check(x2 > x1 + 5 and y2 > y1 + 5, f"хитбокс атаки {number} не вырожден")
+
+
+def test_audio() -> None:
+    print("Звук: эффекты и музыка")
+    sfx = build_sfx()
+    check(len(sfx) >= 8, f"эффектов не меньше 8 (есть {len(sfx)})")
+    for key, wav in sfx.items():
+        check(len(wav) > 128, f"звук {key}: длина больше 128 байт")
+        with wave.open(BytesIO(wav), "rb") as w:
+            frames = w.readframes(w.getnframes())
+        check(any(b not in (0, 255) for b in frames), f"звук {key}: не тишина")
+
+    music = music_loop(bars=1)
+    check(len(music) > 100_000, "музыкальный такт не пустой")
+    with wave.open(BytesIO(music), "rb") as w:
+        check(w.getnchannels() == 1 and w.getsampwidth() == 2, "музыка: моно 16 бит")
+
+
+def test_build_outputs() -> None:
+    print("Сборка: файлы на месте, линтер молчит")
+    required = [
+        "chars/vanta/vanta.def",
+        "chars/vanta/vanta.cns",
+        "chars/vanta/vanta.cmd",
+        "chars/vanta/vanta.air",
+        "chars/vanta/vanta.sff",
+        "chars/vanta/vanta.snd",
+        "stages/null_zone.def",
+        "stages/null_zone.sff",
+        "stages/null_zone.wav",
+    ]
+    for rel in required:
+        check((ROOT / rel).exists(), f"есть {rel}")
+
+    # Хитбоксы не должны «наследоваться» неактивными кадрами атак.
+    air = parse_air((ROOT / "chars/vanta/vanta.air").read_text(encoding="utf-8"))
+    for number in (200, 210, 220, 230, 1100):
+        action = air[number]
+        missing = [i for i in range(len(action.frames)) if i not in action.clsn1_frames]
+        check(not missing, f"анимация {number}: у всех кадров явный Clsn1 (нет: {missing})")
+    body = air[0]
+    missing2 = [i for i in range(len(body.frames)) if i not in body.clsn2_frames]
+    check(not missing2, "у стойки у всех кадров явный Clsn2")
+
+    import tools.lint as lint
+
+    check(lint.main() == 0, "линтер не находит ошибок")
+
+
+def main() -> int:
+    for test in (
+        test_sff_roundtrip,
+        test_sff_duplicates,
+        test_snd_roundtrip,
+        test_air_roundtrip,
+        test_animations,
+        test_audio,
+        test_build_outputs,
+    ):
+        test()
+        print()
+    if FAILS:
+        print(f"ПРОВАЛЕНО: {len(FAILS)}")
+        return 1
+    print("Все проверки пройдены.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

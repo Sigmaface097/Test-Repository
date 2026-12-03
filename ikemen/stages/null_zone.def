@@ -1,0 +1,111 @@
+; ===========================================================================
+;  NULL ZONE — арена для VANTA
+;  Все спрайты и музыка сгенерированы кодом (см. ikemen/tools).
+; ===========================================================================
+
+[Info]
+name = "Null Zone"
+displayname = "Null Zone"
+versiondate = 11,30,2026
+mugenversion = 1.1
+author = "Arena Agent"
+
+[Camera]
+startx = 0
+starty = 0
+boundleft = -160
+boundright = 160
+boundhigh = -150
+boundlow = 0
+verticalfollow = .2
+floortension = 0
+tension = 60
+
+[PlayerInfo]
+p1startx = -70
+p1starty = 0
+p1startz = 0
+p1facing = 1
+p2startx = 70
+p2starty = 0
+p2startz = 0
+p2facing = -1
+leftbound = -1000
+rightbound = 1000
+topbound = 0
+botbound = 0
+
+[Bound]
+screenleft = 15
+screenright = 15
+
+[StageInfo]
+zoffset = 176
+autoturn = 1
+resetBG = 0
+localcoord = 320, 240
+xscale = 1
+yscale = 1
+
+[Shadow]
+color = 0, 0, 0
+yscale = .05
+fade.range = 0, 0
+
+[Reflection]
+intensity = 45
+
+[Music]
+bgmusic = stages/null_zone.wav
+bgvolume = 0
+
+[BGdef]
+spr = stages/null_zone.sff
+debugbg = 0
+
+; --- небо ---
+[BG sky]
+type = normal
+spriteno = 0, 0
+start = -160, 0
+delta = 0.10, 0.10
+mask = 0
+layerno = 0
+
+; --- далёкие осколки ---
+[BG far shards]
+type = normal
+spriteno = 1, 0
+start = -160, 26
+delta = 0.30, 0.25
+mask = 1
+layerno = 0
+
+; --- средняя сетка ---
+[BG grid]
+type = normal
+spriteno = 2, 0
+start = -160, 86
+delta = 0.55, 0.45
+mask = 1
+layerno = 0
+
+; --- пол ---
+[BG floor]
+type = normal
+spriteno = 3, 0
+start = -160, 176
+delta = 1.0, 1.0
+mask = 1
+layerno = 0
+
+; --- виньетка поверх фона (но под персонажами) ---
+[BG vignette]
+type = normal
+spriteno = 4, 0
+start = -160, 0
+delta = 0.12, 0.12
+mask = 1
+layerno = 0
+trans = add1
+alpha = 200, 256

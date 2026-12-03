@@ -1,0 +1,32 @@
+; ===========================================================================
+;  VANTA — "Null Vector"
+;  Персонаж для Ikemen GO / MUGEN 1.1. Все ассеты сгенерированы кодом
+;  (см. ikemen/tools), сторонних спрайтов и звуков нет.
+; ===========================================================================
+
+[Info]
+name = "Vanta"
+displayname = "VANTA"
+versiondate = 11,30,2026
+mugenversion = 1.1
+author = "Arena Agent"
+pal.defaults = 1
+
+[Files]
+cmd = vanta.cmd
+cns = vanta.cns
+sprite = vanta.sff
+anim = vanta.air
+sound = vanta.snd
+
+[Palette Keymap]
+a = 1
+b = 1
+c = 1
+x = 1
+y = 1
+z = 1
+
+[Arcade]
+intro.storyboard =
+ending.storyboard =
