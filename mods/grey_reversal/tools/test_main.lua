@@ -62,6 +62,8 @@ Game = {}
 function Game:start_run(args) self.started = (self.started or 0) + 1 end
 
 SMODS = {
+	current_mod = { prefix = "greyrev", id = "grey_reversal" },
+	Atlases = {},
 	Atlas = function(t) table.insert(captured.atlases, t) return t end,
 	Sound = function(t) table.insert(captured.sounds, t) return t end,
 	Joker = function(t) table.insert(captured.jokers, t) return t end,
@@ -76,10 +78,15 @@ SMODS = {
 dofile("mods/grey_reversal/main.lua")
 
 ---------------------------------------------------------------- структура
-eq("#атласов", #captured.atlases, 1)
-eq("атлас px", captured.atlases[1].px, 71)
-eq("атлас py", captured.atlases[1].py, 95)
-eq("атлас path", captured.atlases[1].path, "jokers.png")
+local atl = {}
+for _, a in ipairs(captured.atlases) do atl[a.key] = a end
+eq("два атласа: джокер и иконка", #captured.atlases, 2)
+check("есть атлас джокера", atl.jokers ~= nil)
+eq("атлас px", atl.jokers and atl.jokers.px, 71)
+eq("атлас py", atl.jokers and atl.jokers.py, 95)
+eq("атлас path", atl.jokers and atl.jokers.path, "jokers.png")
+check("есть атлас иконки", atl.modicon ~= nil)
+eq("иконка 256x256", atl.modicon and atl.modicon.px * atl.modicon.py, 65536)
 
 eq("#звуков", #captured.sounds, 3)
 local snd = {}
@@ -215,6 +222,90 @@ G.jokers = saved_area
 flush()
 eq("джокер выдан, как только стойка появилась", #granted, 4)
 eq("в стойке ровно один", #G.jokers.cards, 1)
+
+---------------------------------------------------------------- иконка мода
+local function count_atlases(key)
+	local n = 0
+	for _, a in ipairs(captured.atlases) do
+		if a.key == key then n = n + 1 end
+	end
+	return n
+end
+
+eq("иконка зарегистрирована один раз", count_atlases("modicon"), 1)
+
+-- новый Steamodded уже создал <prefix>_modicon из icon_path: дубликата быть не должно
+local before_icon = count_atlases("modicon")
+SMODS.Atlases["greyrev_modicon"] = {}
+pcall(dofile, "mods/grey_reversal/main.lua")
+eq("нет дубликата иконки, если её создал загрузчик", count_atlases("modicon"), before_icon)
+SMODS.Atlases["greyrev_modicon"] = nil
+
+-- старый Steamodded (без icon_path) — иконку регистрируем сами
+pcall(dofile, "mods/grey_reversal/main.lua")
+eq("без атласа загрузчика иконка регистрируется", count_atlases("modicon"), before_icon + 1)
+
+---------------------------------------------------------------- устойчивость
+-- Всё ниже проверяет, что мод не может уронить игру.
+
+-- 1. calculate на мусорных данных не бросает исключение
+local junk = {
+	{ nil, nil },
+	{ { ability = {} }, {} },
+	{ { ability = { extra = { xmult = "abc" } } }, { joker_main = true } },
+	{ { ability = { extra = {} } }, "мусор" },
+}
+local calc_ok = true
+for i, case in ipairs(junk) do
+	local ok = pcall(function() J:calculate(J, case[1], case[2]) end)
+	if not ok then calc_ok = false end
+end
+check("calculate не падает на любых данных", calc_ok)
+
+-- 2. loc_vars на мусоре
+local lv_ok = pcall(function()
+	J:loc_vars(J, nil, { ability = { extra = { xmult = "x", gain = nil, decay = {} } } })
+	J:loc_vars(J, nil, { ability = nil })
+end)
+check("loc_vars не падает на любых данных", lv_ok)
+
+-- 3. звук без play_sound: джокер работает молча
+local saved_play = play_sound
+play_sound = nil
+local silent_card = new_card()
+local silent_ok = pcall(function() J:calculate(silent_card, { pre_discard = true }) end)
+check("сброс без play_sound не падает", silent_ok)
+eq("эффект всё равно начислен", silent_card.ability.extra.xmult, 1.5)
+play_sound = saved_play
+
+-- 4. перезагрузка мода без SMODS.Sound и SMODS.Atlas
+local saved_sound, saved_atlas = SMODS.Sound, SMODS.Atlas
+SMODS.Sound = nil
+SMODS.Atlas = nil
+local before_jokers = #captured.jokers
+local load_ok = pcall(dofile, "mods/grey_reversal/main.lua")
+check("мод грузится без звука и атласа", load_ok)
+eq("джокер всё равно зарегистрирован", #captured.jokers, before_jokers + 1)
+SMODS.Sound, SMODS.Atlas = saved_sound, saved_atlas
+
+-- 5. полностью отсутствующий Steamodded не роняет загрузку
+local saved_smods = SMODS
+SMODS = nil
+local load_no_smods = pcall(dofile, "mods/grey_reversal/main.lua")
+check("мод грузится без Steamodded", load_no_smods)
+SMODS = saved_smods
+
+-- 6. выдача джокера не падает, если create_card и add_card кидают ошибку
+local boom_ok = pcall(function()
+	local saved_add = SMODS.add_card
+	SMODS.add_card = function() error("бум") end
+	G.GAME = {}
+	G.jokers.cards = {}
+	Game:start_run({})
+	flush()
+	SMODS.add_card = saved_add
+end)
+check("ошибка add_card не ломает start_run", boom_ok)
 
 ---------------------------------------------------------------- итог
 print(table.concat(results.log, "\n"))
