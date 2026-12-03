@@ -1,0 +1,13 @@
+{
+  "id": "radioactive",
+  "name": "Radioactive",
+  "display_name": "Radioactive",
+  "author": ["Sigmaface097"],
+  "description": "Turns your whole deck radioactive: a new Radioactive rarity with a living green gradient badge, a Radioactive card modifier with its own mechanics and toxic icon, procedural radioactive sounds and looping music, plus a radiation console (F6) that spawns any joker, tarot, planet, spectral card or voucher - including content from other mods.",
+  "prefix": "rad",
+  "main_file": "main.lua",
+  "version": "1.0.0",
+  "priority": 0,
+  "badge_colour": "58D85E",
+  "icon_path": "icon.png"
+}
