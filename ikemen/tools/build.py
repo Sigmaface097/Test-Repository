@@ -262,12 +262,48 @@ def build_menu_previews() -> None:
     print(f"превью меню: {DOCS}")
 
 
+def build_change_sheet() -> None:
+    """Одна картинка «что изменилось»: иконка, портрет, movelist, превью стадии."""
+    from tools.art.ui import _font
+
+    DOCS.mkdir(parents=True, exist_ok=True)
+    idle, _mask = render(Pose())
+    portraits = {(g, n): image for g, n, image in _portraits(idle)}
+    stages = {(g, n): image for g, n, image, _a in build_stage_sprites()}
+
+    tiles = [
+        ("Иконка 25x25 (ячейка 24x24)", portraits[(9000, 0)], 4),
+        ("Портрет 120x140", portraits[(9000, 1)], 2),
+        ("MOVELIST по a+b+c", movelist_panel(), 1),
+        ("Превью стадии 240x100", stages[(9000, 1)], 2),
+    ]
+    pad, label_h = 16, 26
+    width = max(img.width * z for _t, img, z in tiles) + pad * 2
+    height = sum(img.height * z + label_h + pad for _t, img, z in tiles) + pad
+    sheet = Image.new("RGB", (width, height), (18, 20, 26))
+    d = ImageDraw.Draw(sheet)
+    font = _font(14, bold=True)
+    d.text((pad, 4), "VANTA — что поправлено", font=font, fill=(58, 244, 228))
+
+    y = label_h + pad
+    for title, image, zoom in tiles:
+        d.text((pad, y), title, font=font, fill=(190, 205, 220))
+        y += label_h
+        big = image.resize((image.width * zoom, image.height * zoom), Image.NEAREST)
+        sheet.paste(big, (pad, y), big)
+        y += big.height + pad
+
+    sheet.save(DOCS / "whats_new.png")
+    print(f"сводка: {DOCS / 'whats_new.png'}")
+
+
 def main() -> int:
     build_character()
     build_stage()
     build_previews()
     build_screenshot()
     build_menu_previews()
+    build_change_sheet()
     return 0
 
 
