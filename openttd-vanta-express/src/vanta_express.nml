@@ -1,0 +1,67 @@
+// VANTA Express — поезда с неоновыми спрайтами, сгенерированными кодом.
+// Собирается в vanta_express.grf через nmlc (см. build.py).
+
+grf {
+    grfid: "VNTA";
+    name: string(STR_GRF_NAME);
+    desc: string(STR_GRF_DESC);
+    version: 1;
+    min_compatible_version: 1;
+}
+
+spriteset(vanta_loco_set, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "loco.png") {
+    [  0, 0, 32, 28, -16, -24]
+    [ 32, 0, 32, 28, -16, -24]
+    [ 64, 0, 32, 28, -16, -24]
+    [ 96, 0, 32, 28, -16, -24]
+    [128, 0, 32, 28, -16, -24]
+    [160, 0, 32, 28, -16, -24]
+    [192, 0, 32, 28, -16, -24]
+    [224, 0, 32, 28, -16, -24]
+}
+
+spriteset(vanta_coach_set, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "coach.png") {
+    [  0, 0, 32, 28, -16, -24]
+    [ 32, 0, 32, 28, -16, -24]
+    [ 64, 0, 32, 28, -16, -24]
+    [ 96, 0, 32, 28, -16, -24]
+    [128, 0, 32, 28, -16, -24]
+    [160, 0, 32, 28, -16, -24]
+    [192, 0, 32, 28, -16, -24]
+    [224, 0, 32, 28, -16, -24]
+}
+
+item(FEAT_TRAINS, vanta_loco) {
+    property {
+        name: string(STR_VANTA_LOCO_NAME);
+        introduction_date: date(2025, 1, 1);
+        model_life: VEHICLE_NEVER_EXPIRES;
+        speed: 200 km/h;
+        power: 4000 hp;
+        tractive_effort_coefficient: 0.4;
+        running_cost_factor: 120;
+        cost_factor: 120;
+        weight: 70 ton;
+        length: 8;
+    }
+    graphics {
+        default: vanta_loco_set;
+    }
+}
+
+item(FEAT_TRAINS, vanta_coach) {
+    property {
+        name: string(STR_VANTA_COACH_NAME);
+        introduction_date: date(2025, 1, 1);
+        model_life: VEHICLE_NEVER_EXPIRES;
+        speed: 200 km/h;
+        running_cost_factor: 20;
+        cost_factor: 45;
+        weight: 30 ton;
+        length: 8;
+        cargo_capacity: 60;
+    }
+    graphics {
+        default: vanta_coach_set;
+    }
+}
