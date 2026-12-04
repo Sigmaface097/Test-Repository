@@ -8,6 +8,7 @@ local World = require("src.world")
 local Draw = require("src.draw")
 local UI = require("src.ui")
 local Audio = require("src.audio")
+local Compat = require("src.compat")
 
 local app = {
     state = "build", -- build | play | result
@@ -66,6 +67,10 @@ end
 
 function love.load()
     love.graphics.setDefaultFilter("nearest", "nearest")
+    Compat.check()
+    if Compat.problem then
+        error(Compat.problem, 0)
+    end
     UI.load()
     UI.layout()
     Audio.load()
@@ -132,6 +137,17 @@ local function drawHud()
         local px = math.floor(app.world.chassis and app.world.chassis:getX() or 0)
         love.graphics.print("Пройдено: " .. px .. " / " .. C.GOAL_X .. "   Время: " ..
             string.format("%.1f", app.world.time) .. " с", 30, 32)
+    end
+
+    -- версия движка в углу
+    if Compat.text then
+        love.graphics.setFont(UI.fontSmall)
+        love.graphics.setColor(0.55, 0.6, 0.72, 1)
+        local label = "LÖVE " .. Compat.text
+        if not Compat.ok then
+            label = label .. "  (нужна 11.5)"
+        end
+        love.graphics.print(label, 12, love.graphics.getHeight() - 20)
     end
 
     if app.notice then

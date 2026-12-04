@@ -45,6 +45,9 @@ def main() -> int:
             continue
         code = re.sub(r"--\[\[.*?\]\]", "", src, flags=re.S)
         code = re.sub(r"--[^\n]*", "", code)
+        # строковые литералы тоже вырезаем: в них бывают "//" (URL) и "|"
+        code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)
+        code = re.sub(r"'(?:\\.|[^'\\])*'", "''", code)
         for pattern, message in BAD_PATTERNS:
             for m in pattern.finditer(code):
                 line = code[: m.start()].count("\n") + 1

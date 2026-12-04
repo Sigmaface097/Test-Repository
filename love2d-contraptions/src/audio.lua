@@ -53,6 +53,19 @@ local function arpeggio(freqs, vol)
 end
 
 function Audio.load()
+    if not love.audio or not love.sound then
+        Audio.disabled = true
+        print("[VANTA] аудио недоступно — играем без звука")
+        return
+    end
+    local ok, err = pcall(Audio.build)
+    if not ok then
+        Audio.disabled = true
+        print("[VANTA] звук отключён: " .. tostring(err))
+    end
+end
+
+function Audio.build()
     Audio.sounds = {
         click = tone(760, 0.06, 0.28, true),
         place = tone(520, 0.07, 0.3, true),
@@ -68,6 +81,9 @@ function Audio.load()
 end
 
 function Audio.play(name)
+    if Audio.disabled then
+        return
+    end
     local src = Audio.sources and Audio.sources[name]
     if src then
         src:stop()
