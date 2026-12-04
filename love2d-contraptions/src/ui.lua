@@ -1,46 +1,64 @@
--- Раскладка интерфейса и попадания мышью.
+-- Раскладка интерфейса, шрифт с кириллицей, попадания мышью.
 local C = require("src.const")
 local parts = require("src.parts")
 
 local UI = {}
 
 function UI.load()
-    UI.font = love.graphics.newFont(16)
-    UI.fontSmall = love.graphics.newFont(13)
-    UI.fontBig = love.graphics.newFont(28)
-    UI.fontHuge = love.graphics.newFont(46)
+    -- шрифт сгенерирован из DejaVu и покрывает кириллицу:
+    -- иначе вместо текста рисовались бы пустые квадратики
+    local chars = love.filesystem.read("assets/font_chars.txt")
+    if chars then
+        local ok, font = pcall(love.graphics.newImageFont, "assets/font.png", chars, 1)
+        if ok and font then
+            font:setFilter("linear", "linear")
+            UI.font = font
+        end
+    end
+    if not UI.font then
+        print("[VANTA] шрифт не загрузился, использую стандартный")
+        UI.font = love.graphics.newFont(18)
+    end
+    UI.fontSmall = UI.font
 end
 
 function UI.layout()
     local w, h = love.graphics.getDimensions()
     UI.w, UI.h = w, h
 
-    local cell = C.CELL_UI
-    UI.gridW = C.COLS * cell
-    UI.gridH = C.ROWS * cell
+    UI.gridW = C.COLS * C.CELL_UI
+    UI.gridH = C.ROWS * C.CELL_UI
     UI.gridX = math.floor((w - UI.gridW) * 0.5)
-    UI.gridY = 160
+    UI.gridY = 128
 
-    UI.paletteH = 100
-    UI.paletteY = h - UI.paletteH - 14
+    -- палитра: две строки по 10 деталей
+    local perRow = 10
+    local size, gap = 58, 7
+    local rows = math.ceil(#parts.order / perRow)
+    local totalW = perRow * size + (perRow - 1) * gap
+    local x0 = math.floor((w - totalW) * 0.5)
+    UI.paletteH = rows * size + (rows - 1) * gap + 52
+    UI.paletteY = h - UI.paletteH
 
     UI.items = {}
-    local size = 78
-    local gap = 12
-    local n = #parts.order
-    local total = n * size + (n - 1) * gap
-    local x = math.floor((w - total) * 0.5)
-    for i = 1, n do
-        UI.items[i] = { t = parts.order[i], x = x, y = UI.paletteY + 12, w = size, h = size }
-        x = x + size + gap
+    for i, t in ipairs(parts.order) do
+        local idx = i - 1
+        local col = idx % perRow
+        local row = math.floor(idx / perRow)
+        UI.items[#UI.items + 1] = {
+            t = t,
+            x = x0 + col * (size + gap),
+            y = UI.paletteY + 34 + row * (size + gap),
+            w = size,
+            h = size,
+        }
     end
 
-    UI.btnPlay = { x = w - 236, y = 26, w = 206, h = 56, label = "ПОЕХАЛИ!" }
-    UI.btnClear = { x = 26, y = 26, w = 150, h = 44, label = "Очистить" }
-    UI.btnReset = { x = 26, y = 80, w = 150, h = 44, label = "Заново" }
-
-    UI.btnBack = { x = w - 236, y = 26, w = 206, h = 56, label = "В мастерскую" }
-    UI.btnRestart = { x = w - 236, y = 92, w = 206, h = 44, label = "Ещё раз" }
+    UI.btnPlay = { x = w - 226, y = 22, w = 200, h = 52, label = "ПОЕХАЛИ!" }
+    UI.btnClear = { x = 22, y = 22, w = 140, h = 40, label = "Очистить" }
+    UI.btnReset = { x = 22, y = 70, w = 140, h = 40, label = "Заново" }
+    UI.btnBack = { x = w - 226, y = 22, w = 200, h = 52, label = "Мастерская" }
+    UI.btnRestart = { x = w - 226, y = 82, w = 200, h = 40, label = "Ещё раз" }
 end
 
 function UI.hit(btn, x, y)

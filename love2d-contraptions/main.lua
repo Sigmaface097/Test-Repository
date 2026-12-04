@@ -1,6 +1,5 @@
--- VANTA Contraptions — конструктор машин на LÖVE 2D.
--- Сборка деталей на сетке, потом физический запуск: доехать до флага.
-
+-- VANTA Contraptions — конструктор машин на LÖVE 11.5.
+-- Сборка на сетке → физический заезд до флага.
 local C = require("src.const")
 local parts = require("src.parts")
 local Grid = require("src.grid")
@@ -8,18 +7,21 @@ local World = require("src.world")
 local Draw = require("src.draw")
 local UI = require("src.ui")
 local Audio = require("src.audio")
+local Terrain = require("src.terrain")
+local FX = require("src.fx")
 local Compat = require("src.compat")
 
 local app = {
     state = "build", -- build | play | result
     grid = nil,
     world = nil,
-    selected = "frame",
+    selected = "frame_wood",
     camX = 0,
     camY = 0,
+    hover = nil,
+    paletteHover = nil,
     notice = nil,
     noticeTimer = 0,
-    hover = nil,
 }
 
 local function newGrid()
@@ -32,7 +34,7 @@ end
 
 local function say(text)
     app.notice = text
-    app.noticeTimer = 2.5
+    app.noticeTimer = 2.2
 end
 
 local function resetAll()
@@ -41,7 +43,21 @@ local function resetAll()
     app.state = "build"
     app.camX = 0
     app.camY = 0
-    app.selected = "frame"
+    app.selected = "frame_wood"
+    FX.reset()
+end
+
+local function hasPower(world)
+    if not world then
+        return false
+    end
+    for _, cell in ipairs(world.cells) do
+        local def = parts.def[cell.t]
+        if def and (def.kind == "engine" or def.kind == "thrust") then
+            return true
+        end
+    end
+    return false
 end
 
 local function launch()
@@ -53,6 +69,7 @@ local function launch()
         say("Слишком мало деталей")
         return
     end
+    FX.reset()
     app.world = World.new()
     if not app.world:spawnFromGrid(app.grid) then
         say("Не удалось собрать машину")
@@ -65,14 +82,22 @@ local function launch()
     Audio.play("launch")
 end
 
+local function backToBuild()
+    app.state = "build"
+    app.world = nil
+    Audio.updateEngine(0, false)
+    FX.reset()
+end
+
 function love.load()
-    love.graphics.setDefaultFilter("nearest", "nearest")
+    love.graphics.setDefaultFilter("linear", "linear")
     Compat.check()
     if Compat.problem then
         error(Compat.problem, 0)
     end
     UI.load()
     UI.layout()
+    Draw.load()
     Audio.load()
     resetAll()
 end
@@ -83,6 +108,7 @@ end
 
 function love.update(dt)
     UI.layout()
+
     if app.noticeTimer > 0 then
         app.noticeTimer = app.noticeTimer - dt
         if app.noticeTimer <= 0 then
@@ -90,101 +116,116 @@ function love.update(dt)
         end
     end
 
+    local mx, my = love.mouse.getPosition()
+
     if app.state == "build" then
-        local mx, my = love.mouse.getPosition()
         local c, r = UI.gridCellAt(mx, my)
-        if c then
-            app.hover = { c = c, r = r }
-        else
-            app.hover = nil
-        end
+        app.hover = c and { c = c, r = r } or nil
+        app.paletteHover = UI.paletteAt(mx, my)
         return
     end
 
-    -- play / result
     local world = app.world
     if not world then
-        app.state = "build"
+        backToBuild()
         return
     end
+
     world:update(dt)
 
     local fx, fy = world:focus()
     local targetX = fx - love.graphics.getWidth() * 0.35
     local targetY = fy - love.graphics.getHeight() * 0.55
-    app.camX = app.camX + (targetX - app.camX) * math.min(1, dt * 6)
-    app.camY = app.camY + (targetY - app.camY) * math.min(1, dt * 6)
+    app.camX = app.camX + (targetX - app.camX) * math.min(1, dt * 5)
+    app.camY = app.camY + (targetY - app.camY) * math.min(1, dt * 5)
+
+    Audio.updateEngine(world:speedKmh() * 8, hasPower(world) and app.state ~= "result")
 
     if world.finished and app.state ~= "result" then
         app.state = "result"
-        Audio.play(world.won and "win" or "lose")
+        Audio.updateEngine(0, false)
+        if world.won then
+            Audio.play("win")
+            FX.shake(4)
+        else
+            Audio.play("lose")
+            FX.shake(6)
+        end
     end
 end
 
+local function drawButtonHud(btn)
+    local mx, my = love.mouse.getPosition()
+    local hot = UI.hit(btn, mx, my)
+    love.graphics.setColor(hot and 0.20 or 0.10, hot and 0.24 or 0.12, hot and 0.36 or 0.20, 0.95)
+    love.graphics.rectangle("fill", btn.x, btn.y, btn.w, btn.h, 10, 10)
+    love.graphics.setColor(0.13, 0.83, 0.93, 1)
+    love.graphics.setLineWidth(2)
+    love.graphics.rectangle("line", btn.x, btn.y, btn.w, btn.h, 10, 10)
+    love.graphics.setLineWidth(1)
+    love.graphics.setColor(1, 1, 1, 1)
+    Draw.text(btn.label, btn.x + btn.w * 0.5, btn.y + btn.h * 0.5 - 10, 0.85, "center")
+end
+
 local function drawHud()
-    love.graphics.setFont(UI.font)
     if app.state == "build" then
-        Draw.button(UI.btnPlay, UI.hit(UI.btnPlay, love.mouse.getPosition()), UI.font)
-        Draw.button(UI.btnClear, UI.hit(UI.btnClear, love.mouse.getPosition()), UI.font)
-        Draw.button(UI.btnReset, UI.hit(UI.btnReset, love.mouse.getPosition()), UI.font)
-        love.graphics.setColor(0.75, 0.8, 0.9, 1)
-        love.graphics.print("Собери машину на сетке и жми «Поехали!»", 200, 32)
-        love.graphics.print("ЛКМ — поставить, ПКМ — убрать", 200, 58)
+        drawButtonHud(UI.btnPlay)
+        drawButtonHud(UI.btnClear)
+        drawButtonHud(UI.btnReset)
+        love.graphics.setColor(0.82, 0.86, 0.95, 1)
+        Draw.text("ЛКМ — поставить, ПКМ — убрать", 186, 26, 0.7)
+        Draw.text("Пробел — поехали", 186, 52, 0.7)
     else
-        Draw.button(UI.btnBack, UI.hit(UI.btnBack, love.mouse.getPosition()), UI.font)
-        Draw.button(UI.btnRestart, UI.hit(UI.btnRestart, love.mouse.getPosition()), UI.font)
-        love.graphics.setColor(0.75, 0.8, 0.9, 1)
-        local px = math.floor(app.world.chassis and app.world.chassis:getX() or 0)
-        love.graphics.print("Пройдено: " .. px .. " / " .. C.GOAL_X .. "   Время: " ..
-            string.format("%.1f", app.world.time) .. " с", 30, 32)
+        drawButtonHud(UI.btnBack)
+        drawButtonHud(UI.btnRestart)
+        local world = app.world
+        love.graphics.setColor(0.82, 0.86, 0.95, 1)
+        local kmh = world:speedKmh()
+        Draw.text(string.format("Скорость: %d км/ч", math.floor(kmh)), 20, 22, 0.75)
+        Draw.text(string.format("Время: %.1f с", world.time), 20, 48, 0.75)
+        Draw.text(string.format("До финиша: %d", math.max(0, math.floor(C.GOAL_X - (world.chassis and world.chassis:getX() or 0)))),
+            20, 74, 0.75)
+        Draw.text("S — пружина, R — заново, Пробел — в мастерскую", 20, 108, 0.6)
     end
 
-    -- версия движка в углу
     if Compat.text then
-        love.graphics.setFont(UI.fontSmall)
-        love.graphics.setColor(0.55, 0.6, 0.72, 1)
-        local label = "LÖVE " .. Compat.text
-        if not Compat.ok then
-            label = label .. "  (нужна 11.5)"
-        end
-        love.graphics.print(label, 12, love.graphics.getHeight() - 20)
+        love.graphics.setColor(0.45, 0.50, 0.62, 1)
+        Draw.text("LÖVE " .. Compat.text, 12, love.graphics.getHeight() - 22, 0.6)
     end
 
     if app.notice then
-        love.graphics.setFont(UI.fontBig)
         love.graphics.setColor(0.95, 0.35, 0.42, 1)
-        local tw = UI.fontBig:getWidth(app.notice)
-        love.graphics.print(app.notice, (love.graphics.getWidth() - tw) * 0.5, 120)
+        Draw.text(app.notice, love.graphics.getWidth() * 0.5, 96, 1.1, "center")
     end
 end
 
 local function drawResult()
     local w, h = love.graphics.getDimensions()
-    love.graphics.setColor(0, 0, 0, 0.55)
+    love.graphics.setColor(0, 0, 0, 0.6)
     love.graphics.rectangle("fill", 0, 0, w, h)
-    love.graphics.setFont(UI.fontHuge)
-    local text = app.world.won and "ДОЕХАЛИ!" or "РАЗБИЛСЯ"
-    local color = app.world.won and C.COL.lime or C.COL.magenta
-    love.graphics.setColor(color[1], color[2], color[3], 1)
-    local tw = UI.fontHuge:getWidth(text)
-    love.graphics.print(text, (w - tw) * 0.5, h * 0.34)
-    love.graphics.setFont(UI.font)
-    love.graphics.setColor(1, 1, 1, 0.9)
-    local hint = "R — ещё раз,   Пробел — в мастерскую"
-    local hw = UI.font:getWidth(hint)
-    love.graphics.print(hint, (w - hw) * 0.5, h * 0.34 + 80)
+    local world = app.world
+    local text = world.won and "ДОЕХАЛИ!" or (world.lost and "НЕ ПОЛУЧИЛОСЬ" or "ГОТОВО")
+    love.graphics.setColor(world.won and 0.62 or 0.89, world.won and 0.95 or 0.23, world.won and 0.35 or 0.63, 1)
+    Draw.text(text, w * 0.5, h * 0.32, 2.4, "center")
+    love.graphics.setColor(0.9, 0.93, 0.98, 1)
+    Draw.text("R — ещё раз,  Пробел — в мастерскую", w * 0.5, h * 0.32 + 90, 0.8, "center")
 end
 
 function love.draw()
     Draw.sky()
 
     if app.state == "build" then
-        Draw.terrain(0, 90)
+        Terrain.draw(0, 100, love.graphics.getWidth(), love.graphics.getHeight())
         Draw.buildGrid(app, UI)
         Draw.palette(app, UI)
     else
-        Draw.terrain(app.camX, app.camY)
-        Draw.contraption(app.world, app.camX, app.camY)
+        local sx, sy = FX.offset()
+        local camX = app.camX + sx
+        local camY = app.camY + sy
+        Terrain.draw(camX, camY, love.graphics.getWidth(), love.graphics.getHeight())
+        Terrain.drawGoal(camX, camY)
+        Draw.contraption(app.world, camX, camY)
+        FX.draw(camX, camY)
         if app.state == "result" then
             drawResult()
         end
@@ -231,8 +272,7 @@ function love.mousepressed(x, y, button)
             end
         else
             if UI.hit(UI.btnBack, x, y) or app.state == "result" then
-                app.state = "build"
-                app.world = nil
+                backToBuild()
                 Audio.play("click")
                 return
             end
@@ -255,8 +295,7 @@ function love.keypressed(key)
         if app.state == "build" then
             launch()
         else
-            app.state = "build"
-            app.world = nil
+            backToBuild()
         end
     elseif key == "r" then
         if app.state == "build" then
@@ -266,15 +305,20 @@ function love.keypressed(key)
         end
     elseif key == "c" and app.state == "build" then
         app.grid:clear()
+    elseif key == "s" and app.state == "play" then
+        if app.world:fireSpring() then
+            Audio.playJump()
+        end
+    elseif key == "m" then
+        local on = Audio.toggleMusic()
+        say(on and "Музыка включена" or "Музыка выключена")
     elseif key == "escape" then
         if app.state ~= "build" then
-            app.state = "build"
-            app.world = nil
+            backToBuild()
         else
             love.event.quit()
         end
     end
 end
 
--- для тестов
 return app

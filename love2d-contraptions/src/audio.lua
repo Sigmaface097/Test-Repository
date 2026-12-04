@@ -1,56 +1,11 @@
--- Звуки генерируются кодом: ни одного внешнего файла.
+-- Звук: WAV-файлы из assets/ (сгенерированы tools/assets.py),
+-- петля двигателя и музыка.
 local Audio = {}
 
-local RATE = 44100
+Audio.disabled = false
+Audio.musicOn = true
 
-local function synth(dur, fn)
-    local n = math.floor(RATE * dur)
-    local data = love.sound.newSoundData(n, RATE, 16, 1)
-    for i = 0, n - 1 do
-        local t = i / RATE
-        local v = fn(t, i / math.max(1, n - 1))
-        if v > 1 then
-            v = 1
-        elseif v < -1 then
-            v = -1
-        end
-        data:setSample(i, v)
-    end
-    return data
-end
-
-local function tone(freq, dur, vol, square)
-    return synth(dur, function(t, u)
-        local env = (1 - u) * (1 - u)
-        local s = math.sin(2 * math.pi * freq * t)
-        if square then
-            s = (s >= 0) and 0.8 or -0.8
-        end
-        return s * vol * env
-    end)
-end
-
-local function noiseThud(dur, vol)
-    return synth(dur, function(t, u)
-        local env = math.exp(-6 * u)
-        local r = math.random() * 2 - 1
-        local low = math.sin(2 * math.pi * (70 - 30 * u) * t)
-        return (r * 0.35 + low * 0.65) * vol * env
-    end)
-end
-
-local function arpeggio(freqs, vol)
-    local step = 0.11
-    return synth(#freqs * step, function(t, u)
-        local idx = math.floor(t / step) + 1
-        if idx > #freqs then
-            idx = #freqs
-        end
-        local local_t = t - (idx - 1) * step
-        local env = math.exp(-5 * local_t)
-        return math.sin(2 * math.pi * freqs[idx] * t) * vol * env
-    end)
-end
+local SFX = { "click", "place", "remove", "thud", "spring", "launch", "win", "lose" }
 
 function Audio.load()
     if not love.audio or not love.sound then
@@ -66,17 +21,30 @@ function Audio.load()
 end
 
 function Audio.build()
-    Audio.sounds = {
-        click = tone(760, 0.06, 0.28, true),
-        place = tone(520, 0.07, 0.3, true),
-        remove = tone(300, 0.07, 0.25, true),
-        launch = noiseThud(0.35, 0.5),
-        win = arpeggio({ 523, 659, 784, 1046 }, 0.32),
-        lose = arpeggio({ 392, 330, 262, 196 }, 0.3),
-    }
-    Audio.sources = {}
-    for name, data in pairs(Audio.sounds) do
-        Audio.sources[name] = love.audio.newSource(data, "static")
+    Audio.sfx = {}
+    for _, name in ipairs(SFX) do
+        local path = "assets/sfx/" .. name .. ".wav"
+        local good, src = pcall(love.audio.newSource, path, "static")
+        if good and src then
+            Audio.sfx[name] = src
+        else
+            print("[VANTA] нет звука: " .. path)
+        end
+    end
+
+    local good, engine = pcall(love.audio.newSource, "assets/sfx/engine.wav", "static")
+    if good and engine then
+        engine:setLooping(true)
+        engine:setVolume(0)
+        Audio.engine = engine
+    end
+
+    local mok, music = pcall(love.audio.newSource, "assets/music/loop.wav", "stream")
+    if mok and music then
+        music:setLooping(true)
+        music:setVolume(Audio.musicOn and 0.32 or 0)
+        music:play()
+        Audio.music = music
     end
 end
 
@@ -84,11 +52,43 @@ function Audio.play(name)
     if Audio.disabled then
         return
     end
-    local src = Audio.sources and Audio.sources[name]
+    local src = Audio.sfx and Audio.sfx[name]
     if src then
         src:stop()
         src:play()
     end
+end
+
+-- Петля двигателя: громкость и тон зависят от скорости.
+function Audio.updateEngine(speed, active)
+    if Audio.disabled or not Audio.engine then
+        return
+    end
+    if not active then
+        Audio.engine:setVolume(0)
+        if Audio.engine:isPlaying() then
+            Audio.engine:pause()
+        end
+        return
+    end
+    if not Audio.engine:isPlaying() then
+        Audio.engine:play()
+    end
+    local k = math.min(1, speed / 380)
+    Audio.engine:setVolume(0.10 + 0.35 * k)
+    Audio.engine:setPitch(0.8 + 0.7 * k)
+end
+
+function Audio.toggleMusic()
+    Audio.musicOn = not Audio.musicOn
+    if Audio.music then
+        Audio.music:setVolume(Audio.musicOn and 0.32 or 0)
+    end
+    return Audio.musicOn
+end
+
+function Audio.playJump()
+    Audio.play("spring")
 end
 
 return Audio
