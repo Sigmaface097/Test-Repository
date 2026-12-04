@@ -22,6 +22,7 @@ from tools.art import anims as anim_data  # noqa: E402
 from tools.art.effects import build_effects  # noqa: E402
 from tools.art.render import AXIS, PALETTE_LIST, Pose, clsn_of_mask, render  # noqa: E402
 from tools.art.stage import build_stage_sprites  # noqa: E402
+from tools.art.ui import movelist_panel, movelist_text  # noqa: E402
 from tools.audio.synth import build_sfx, music_loop  # noqa: E402
 from tools.mugen.air import AirAction, AirFrame, air_text  # noqa: E402
 from tools.mugen.sff import SffPalette, SffSprite, write_sff  # noqa: E402
@@ -36,32 +37,52 @@ ATTACK_ANIMS = {200, 210, 220, 230, 1100}
 LOOP_ANIMS = {0, 20, 41, 42, 120, 150, 152, 5030}
 EFFECT_TIME = {7000: 3, 7001: 3, 7100: 6, 7101: 3, 7200: 5}
 EFFECT_LOOP = {7100}
+MOVELIST_ANIM = 9100      # панель MOVELIST (спрайт 9000,5)
+
+
+def _framed(w: int, h: int, top: tuple[int, int, int], bottom: tuple[int, int, int],
+            border: tuple[int, int, int, int] | None = None) -> Image.Image:
+    """Подложка портрета: вертикальный градиент + опциональная рамка."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for y in range(h):
+        k = y / max(1, h - 1)
+        d.line([(0, y), (w, y)],
+               fill=(int(top[0] + (bottom[0] - top[0]) * k),
+                     int(top[1] + (bottom[1] - top[1]) * k),
+                     int(top[2] + (bottom[2] - top[2]) * k), 255))
+    if border is not None:
+        d.rectangle([0, 0, w - 1, h - 1], outline=border)
+    return img
 
 
 def _portraits(idle_img: Image.Image) -> list[tuple[int, int, Image.Image]]:
-    """9000,0 — большой портрет, 9000,1 — иконка головы."""
-    big = Image.new("RGBA", (96, 120), (0, 0, 0, 0))
-    bg = Image.new("RGB", (96, 120), (10, 14, 22))
-    d = ImageDraw.Draw(bg)
-    for y in range(120):
-        t = y / 119
-        d.line([(0, y), (96, y)], fill=(int(10 + 18 * t), int(14 + 26 * t), int(22 + 34 * t)))
-    glow = Image.new("RGB", (96, 120), (0, 0, 0))
+    """Портреты в тех же размерах, что у официального KFM из screenpack.
+
+    9000,0 (25x25) — иконка в сетке выбора персонажа. Слот сетки равен
+    24x24, поэтому иконка обязана быть ~25x25: всё крупнее вылезает за рамку.
+    9000,1 (120x140) — большой портрет (VS-экран, победа, HUD).
+    Ось у обоих 0,0 — так их и ждёт мотив.
+    """
+    # --- Иконка 25x25: голова крупным планом ---
+    icon = _framed(25, 25, (18, 26, 40), (8, 10, 18), (58, 244, 228, 140))
+    # Голова в кадре живёт на y 14..40 при оси (56,128): берём её целиком.
+    head = idle_img.crop((AXIS[0] - 14, 12, AXIS[0] + 14, 40)).resize((23, 23), Image.LANCZOS)
+    icon.alpha_composite(head, (1, 1))
+
+    # --- Портрет 120x140: фигура целиком на градиенте со свечением ---
+    big = _framed(120, 140, (14, 20, 32), (6, 8, 14))
+    glow = Image.new("RGB", (120, 140), (0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([24, 34, 72, 96], fill=(12, 80, 84))
-    glow = glow.filter(ImageFilter.GaussianBlur(18))
+    gd.ellipse([22, 30, 98, 118], fill=(10, 62, 66))
+    glow = glow.filter(ImageFilter.GaussianBlur(20))
     import numpy as np
 
-    base = np.asarray(bg).astype("int16") + np.asarray(glow).astype("int16")
-    bg = Image.fromarray(np.clip(base, 0, 255).astype("uint8"), "RGB").convert("RGBA")
-    big = Image.alpha_composite(big, bg)
-    big.alpha_composite(idle_img)
-
-    small_box = (AXIS[0] - 18, 6, AXIS[0] + 18, 42)
-    icon = idle_img.crop(small_box).resize((32, 32), Image.NEAREST)
-    icon_bg = Image.new("RGBA", (32, 32), (12, 16, 24, 255))
-    icon_bg.alpha_composite(icon)
-    return [(9000, 0, big), (9000, 1, icon_bg)]
+    base = np.asarray(big.convert("RGB")).astype("int16") + np.asarray(glow).astype("int16")
+    big = Image.fromarray(np.clip(base, 0, 255).astype("uint8"), "RGB").convert("RGBA")
+    big.alpha_composite(idle_img, (4, 0))
+    ImageDraw.Draw(big).rectangle([0, 0, 119, 139], outline=(58, 244, 228, 70))
+    return [(9000, 0, icon), (9000, 1, big)]
 
 
 def build_character() -> None:
@@ -108,8 +129,17 @@ def build_character() -> None:
         )
 
     idle, _mask = render(Pose())
+    # Портреты: ось 0,0 — так их ждут и мотив выбора персонажа, и HUD.
     for group, number, image in _portraits(idle):
-        sprites.append(SffSprite(group, number, image, (image.width // 2, image.height // 2)))
+        sprites.append(SffSprite(group, number, image, (0, 0)))
+
+    # MOVELIST: панель 9000,5 и одноимённая анимация 9100, которую
+    # персонаж показывает поверх боя по команде a+b+c.
+    panel = movelist_panel()
+    sprites.append(SffSprite(9000, 5, panel, (0, 0)))
+    actions.append(
+        AirAction(number=MOVELIST_ANIM, frames=[AirFrame(9000, 5, time=300)])
+    )
 
     write_sff(str(CHAR_DIR / "vanta.sff"), sprites, [SffPalette(1, 1, PALETTE_LIST)])
     (CHAR_DIR / "vanta.air").write_text(
@@ -122,8 +152,12 @@ def build_character() -> None:
         [SndSound(g, n, wav) for (g, n), wav in sorted(sfx.items())],
     )
 
-    for name in ("vanta.def", "vanta.cns", "vanta.cmd"):
+    for name in ("vanta.def", "vanta.cns", "vanta.st", "vanta.cmd"):
         shutil.copyfile(SRC / name, CHAR_DIR / name)
+
+    # Текст movelist: его читают движок ([Files] movelist) и Lua мотива.
+    # Содержимое берётся из того же модуля, что и панель на экране.
+    (CHAR_DIR / "vanta.movelist").write_text(movelist_text(), encoding="utf-8")
 
     print(f"персонаж: {len(sprites)} спрайтов, {len(actions)} анимаций, {len(sfx)} звуков")
 
@@ -179,9 +213,9 @@ def build_previews() -> None:
 def build_screenshot() -> None:
     """Собирает «скриншот» боя: фон арены + два VANTA на линии пола."""
     frames = anim_data.build_animations()
-    stage_sky, stage_far, stage_grid, stage_floor, _vig = [
-        image for _g, _n, image, _axis in build_stage_sprites()
-    ]
+    # Только боевые слои (группы 0..4); 9000,x — превью для меню.
+    bg = [image for group, _n, image, _axis in build_stage_sprites() if group < 9000]
+    stage_sky, stage_far, stage_grid, stage_floor, _vig = bg
     scene = Image.new("RGBA", (640, 240), (0, 0, 0, 255))
     scene.alpha_composite(stage_sky, (0, 0))
     scene.alpha_composite(stage_far, (0, 26))
@@ -198,11 +232,42 @@ def build_screenshot() -> None:
     print(f"скриншот: {DOCS / 'screen_preview.png'}")
 
 
+def build_menu_previews() -> None:
+    """Превью того, что видит игрок в меню: ячейка ростера, портрет, превью стадии."""
+    DOCS.mkdir(parents=True, exist_ok=True)
+    idle, _mask = render(Pose())
+    portraits = {(g, n): image for g, n, image in _portraits(idle)}
+
+    # Ячейка выбора персонажа: слот 24x24, спрайт 25x25 рисуется 1:1.
+    cell = Image.new("RGB", (26, 26), (44, 48, 58))
+    cell.paste(portraits[(9000, 0)], (0, 0), portraits[(9000, 0)])
+    cell.resize((208, 208), Image.NEAREST).save(DOCS / "portrait_cell.png")
+
+    # Большой портрет и панель movelist — как их видно в игре.
+    big = Image.new("RGB", portraits[(9000, 1)].size, (16, 18, 24))
+    big.paste(portraits[(9000, 1)], (0, 0), portraits[(9000, 1)])
+    big.save(DOCS / "portrait_big.png")
+
+    panel = movelist_panel()
+    shot = Image.new("RGB", panel.size, (32, 36, 44))
+    shot.paste(panel, (0, 0), panel)
+    shot.resize((panel.width * 2, panel.height * 2), Image.NEAREST).save(DOCS / "movelist_panel.png")
+
+    # Превью арены из её же SFF — ровно то, что покажет меню стадий.
+    stage_sprites = {(g, n): image for g, n, image, _a in build_stage_sprites()}
+    preview = stage_sprites[(9000, 1)]
+    shot2 = Image.new("RGB", preview.size, (20, 22, 28))
+    shot2.paste(preview, (0, 0), preview)
+    shot2.resize((preview.width * 2, preview.height * 2), Image.NEAREST).save(DOCS / "stage_portrait.png")
+    print(f"превью меню: {DOCS}")
+
+
 def main() -> int:
     build_character()
     build_stage()
     build_previews()
     build_screenshot()
+    build_menu_previews()
     return 0
 
 

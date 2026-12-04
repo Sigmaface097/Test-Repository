@@ -166,7 +166,9 @@ def test_build_outputs() -> None:
     required = [
         "chars/vanta/vanta.def",
         "chars/vanta/vanta.cns",
+        "chars/vanta/vanta.st",
         "chars/vanta/vanta.cmd",
+        "chars/vanta/vanta.movelist",
         "chars/vanta/vanta.air",
         "chars/vanta/vanta.sff",
         "chars/vanta/vanta.snd",
@@ -178,6 +180,7 @@ def test_build_outputs() -> None:
         check((ROOT / rel).exists(), f"есть {rel}")
 
     # Хитбоксы не должны «наследоваться» неактивными кадрами атак.
+    sff = read_sff(str(ROOT / "chars/vanta/vanta.sff"))
     air = parse_air((ROOT / "chars/vanta/vanta.air").read_text(encoding="utf-8"))
     for number in (200, 210, 220, 230, 1100):
         action = air[number]
@@ -186,6 +189,39 @@ def test_build_outputs() -> None:
     body = air[0]
     missing2 = [i for i in range(len(body.frames)) if i not in body.clsn2_frames]
     check(not missing2, "у стойки у всех кадров явный Clsn2")
+
+    # Регрессия «персонаж вообще не играется»: состояния обязаны быть в st,
+    # потому что cns движок читает только как константы.
+    char_def = (ROOT / "chars/vanta/vanta.def").read_text(encoding="utf-8").lower()
+    check("st = vanta.st" in char_def, "в [Files] есть st = vanta.st (состояния загружены)")
+    check("movelist = vanta.movelist" in char_def, "в [Files] есть movelist")
+    st_text = (ROOT / "chars/vanta/vanta.st").read_text(encoding="utf-8")
+    check("[Statedef 0]" in st_text and "[Statedef 200]" in st_text, "в st лежат базовые состояния")
+    cns_text = (ROOT / "chars/vanta/vanta.cns").read_text(encoding="utf-8")
+    check("[Statedef" not in cns_text, "в cns остались только константы")
+
+    # ИИ для watch-режима.
+    cmd_text = (ROOT / "chars/vanta/vanta.cmd").read_text(encoding="utf-8")
+    check("AILevel > 0" in cmd_text, "в cmd есть блоки ИИ (AILevel > 0)")
+    check("AILevel = 0" in cmd_text, "управление игрока отделено от ИИ (AILevel = 0)")
+
+    # Панель movelist.
+    check(9100 in air and (9000, 5) in sff.sprites, "есть анимация 9100 и спрайт 9000,5")
+    panel_frames = air[9100].frames if 9100 in air else []
+    check(bool(panel_frames) and panel_frames[0][:2] == (9000, 5),
+          "анимация 9100 ссылается на панель 9000,5")
+
+    # Портреты: размеры как у официального KFM.
+    for key, expect in (((9000, 0), (25, 25)), ((9000, 1), (120, 140))):
+        image, axis = sff.sprites[key]
+        check(image.size == expect, f"портрет {key} = {image.size[0]}x{image.size[1]} (ждём {expect})")
+        check(axis == (0, 0), f"портрет {key}: ось 0,0")
+
+    # Превью арены для меню выбора стадии.
+    stage_sff = read_sff(str(ROOT / "stages/null_zone.sff"))
+    check((9000, 1) in stage_sff.sprites, "у арены есть превью 9000,1")
+    stage_preview, _ = stage_sff.sprites[(9000, 1)]
+    check(stage_preview.size == (240, 100), f"превью арены {stage_preview.size[0]}x{stage_preview.size[1]} = 240x100")
 
     import tools.lint as lint
 

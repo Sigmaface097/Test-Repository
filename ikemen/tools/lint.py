@@ -145,7 +145,7 @@ def check_character(report: Report) -> None:
 
     sections = parse_def(def_path)
     files = sections.get("files", {})
-    for key in ("cmd", "cns", "sprite", "anim", "sound"):
+    for key in ("cmd", "cns", "st", "sprite", "anim", "sound", "movelist"):
         if key not in files:
             report.error(f"vanta.def: в [Files] нет обязательного ключа {key}")
             continue
@@ -164,11 +164,19 @@ def check_character(report: Report) -> None:
     cns = parse_states((CHAR_DIR / "vanta.cns").read_text(encoding="utf-8"))
     cmd = parse_states((CHAR_DIR / "vanta.cmd").read_text(encoding="utf-8"))
 
+    # Состояния обязаны лежать в st-файле: cns движок читает только как
+    # константы, из-за этого персонаж раньше вообще не реагировал на ввод.
+    st_path = CHAR_DIR / files.get("st", "")
+    st_text = st_path.read_text(encoding="utf-8") if st_path.exists() else ""
+    st = parse_states(st_text)
+    if not st:
+        report.error("vanta.def: [Files] st не указывает на файл с состояниями — персонаж будет неподвижен")
+
     print(
         f"собрано: спрайтов {len(sff.sprites)}, анимаций {len(air)}, "
-        f"состояний {len(cns) + len(cmd)}, звуков {len(snd.sounds)}"
+        f"состояний {len(st) + len(cns) + len(cmd)}, звуков {len(snd.sounds)}"
     )
-    controllers_total = sum(len(v) for v in list(cns.values()) + list(cmd.values()))
+    controllers_total = sum(len(v) for v in list(st.values()) + list(cns.values()) + list(cmd.values()))
     if controllers_total == 0:
         report.error("в CNS/CMD не найдено ни одного контроллера — парсер или файл сломан")
 
@@ -185,7 +193,7 @@ def check_character(report: Report) -> None:
     # 2. CNS/CMD -> AIR
     all_controllers: list[dict[str, str]] = []
     anims_used: set[int] = set()
-    for states in (cns, cmd):
+    for states in (st, cns, cmd):
         for controllers in states.values():
             for ctrl in controllers:
                 all_controllers.append(ctrl)
@@ -201,8 +209,8 @@ def check_character(report: Report) -> None:
             report.error(f"CNS/CMD: используется анимация {number}, которой нет в AIR")
 
     # 3. Переходы ChangeState -> существующие состояния
-    known = set(cns) | set(cmd) | ENGINE_STATES
-    for state_no, controllers in {**cns, **cmd}.items():
+    known = set(st) | set(cns) | set(cmd) | ENGINE_STATES
+    for state_no, controllers in {**st, **cns, **cmd}.items():
         for ctrl in controllers:
             if ctrl.get("type", "").lower() != "changestate":
                 continue
@@ -222,6 +230,47 @@ def check_character(report: Report) -> None:
     unused = set(snd.sounds) - refs
     if unused:
         report.warn(f"звуки без ссылок: {sorted(unused)}")
+
+    # 4b. Портреты: размеры взяты у официального KFM из screenpack Ikemen GO.
+    for key, expect in (((9000, 0), (25, 25)), ((9000, 1), (120, 140))):
+        if key not in sff.sprites:
+            report.error(f"SFF: нет портрета {key[0]},{key[1]}")
+            continue
+        image, _axis = sff.sprites[key]
+        if image.size != expect:
+            report.error(
+                f"SFF: портрет {key[0]},{key[1]} {image.size[0]}x{image.size[1]}, "
+                f"а мотив ждёт {expect[0]}x{expect[1]} — вылезет за рамку или будет мылом"
+            )
+
+    # 4c. Панель movelist: спрайт, анимация и текст для движка.
+    if (9000, 5) not in sff.sprites:
+        report.error("SFF: нет панели movelist 9000,5")
+    if 9100 not in air:
+        report.error("AIR: нет анимации панели movelist 9100")
+    movelist_txt = CHAR_DIR / files.get("movelist", "")
+    if not movelist_txt.exists():
+        report.error("vanta.def: файл movelist из [Files] не найден")
+    elif not movelist_txt.read_text(encoding="utf-8").strip():
+        report.error("movelist пустой")
+
+    # 4d. ИИ обязан существовать, иначе в watch-режиме персонаж стоит.
+    cmd_text = (CHAR_DIR / "vanta.cmd").read_text(encoding="utf-8")
+    if "AILevel" not in cmd_text:
+        report.error("vanta.cmd: нет ни одного блока с AILevel — в режиме наблюдения не будет ИИ")
+    if "movelist" not in cmd_text:
+        report.error("vanta.cmd: нет команды показа movelist")
+    if "[Statedef -3]" not in st_text:
+        report.error("vanta.st: нет [Statedef -3] с панелью movelist")
+
+    # 4e. Команды: любая ссылка на command = "..." должна быть объявлена в [Command],
+    # иначе движок ругается при загрузке персонажа.
+    defined_cmds = set(
+        re.findall(r'\[Command\][^\[]*?name\s*=\s*"([^"]+)"', cmd_text, re.IGNORECASE | re.DOTALL)
+    )
+    used_cmds = set(re.findall(r'command\s*!?=\s*"([^"]+)"', cmd_text + st_text))
+    for name in sorted(used_cmds - defined_cmds):
+        report.error(f'состояния ссылаются на команду "{name}", которой нет в [Command]')
 
     # 5. Хёртбоксы и времена кадров
     for number in (0, 11, 20):
@@ -304,6 +353,13 @@ def check_stage(report: Report) -> None:
             continue
         if (group, number) not in sff.sprites:
             report.error(f"[{name}]: спрайт {group},{number} отсутствует в {sff_path.name}")
+
+    if (9000, 1) not in sff.sprites:
+        report.error(f"{sff_path.name}: нет превью 9000,1 — меню выбора стадии покажет заглушку")
+    else:
+        image, _axis = sff.sprites[(9000, 1)]
+        if image.size != (240, 100):
+            report.error(f"{sff_path.name}: превью 9000,1 {image.size[0]}x{image.size[1]}, ожидается 240x100")
 
     music = sections.get("music", {}).get("bgmusic")
     if music:

@@ -130,4 +130,27 @@ def build_stage_sprites() -> list[tuple[int, int, Image.Image, tuple[int, int]]]
         (2, 0, mid_grid(), (0, 0)),
         (3, 0, floor(), (0, 0)),
         (4, 0, foreground_vignette(), (0, 0)),
+        # Превью для меню выбора стадии: официальный screenpack берёт
+        # именно 9000,1 (240x100, ось 0,0).
+        (9000, 1, portrait(), (0, 0)),
     ]
+
+
+def portrait() -> Image.Image:
+    """Спрайт 9000,1 — превью арены для меню выбора стадии.
+
+    Официальный screenpack Ikemen GO ждёт здесь картинку 240x100 с осью 0,0
+    (`[Select Stage]`/`stage.portrait.spr = 9000,1`). Без этого спрайта меню
+    показывает заглушку, и стадию невозможно опознать до боя.
+    """
+    scene = sky()
+    for layer in (far_shards(), mid_grid(), floor(), foreground_vignette()):
+        scene.alpha_composite(layer, (0, 0))
+    thumb = scene.resize((240, 90), Image.LANCZOS)
+    img = Image.new("RGBA", (240, 100), (4, 6, 12, 255))
+    img.alpha_composite(thumb, (0, 5))
+    d = ImageDraw.Draw(img)
+    # Тонкая рамка в цвет арены, чтобы превью читалось на любом фоне меню.
+    d.rectangle([0, 0, 239, 99], outline=(58, 244, 228, 110))
+    d.line([(0, 4), (239, 4)], fill=(58, 244, 228, 40))
+    return img
