@@ -1,7 +1,0 @@
-##grflangid 0x01
-
-STR_GRF_NAME        :VANTA Express
-STR_GRF_DESC        :Neon trains, generated entirely by code.
-
-STR_VANTA_LOCO_NAME     :VANTA Express
-STR_VANTA_COACH_NAME    :VANTA Coach
