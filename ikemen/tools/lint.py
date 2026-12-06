@@ -25,6 +25,26 @@ CHAR_DIR = ROOT / "chars" / "vanta"
 STAGE_DIR = ROOT / "stages"
 
 # Состояния, которыми управляет сам движок: их не обязано быть в CNS.
+# Номера, которые обязаны приходить из data/common1.cns. Если персонаж
+# переопределит их своими, движок и персонаж начнут спорить за один номер —
+# именно из-за этого VANTA застревал после удара.
+COMMON_ONLY_STATES = (
+    set(range(120, 121)) | set(range(130, 133)) | set(range(140, 141))
+    | set(range(150, 156)) | set(range(5000, 5300)) | {5500, 5900}
+)
+
+# Анимации, которые common1.cns просит у персонажа. Своих спрайтов под них
+# может не быть, но записи в AIR обязаны существовать, иначе движок оставит
+# на экране предыдущий кадр и удар/нокдаун выглядят как зависание.
+COMMON_ANIMS = (
+    {10, 12, 50, 51, 52}
+    | set(range(120, 121)) | set(range(130, 133)) | {140}
+    | set(range(150, 156))
+    | {5000, 5001, 5010, 5011, 5020, 5030, 5035, 5040, 5050,
+       5070, 5071, 5080, 5081, 5100, 5101, 5110, 5120, 5150,
+       5200, 5201, 5210, 5500}
+)
+
 ENGINE_STATES = {
     0, 5, 10, 11, 12, 20, 21, 40, 41, 42, 43, 44, 45, 50, 51, 52, 53, 55, 56,
     105, 106, 120, 130, 131, 132, 140, 150, 151, 152, 153, 155, 170, 175, 180,
@@ -153,6 +173,9 @@ def check_character(report: Report) -> None:
         if not target.exists():
             report.error(f"vanta.def: файл {files[key]} не найден")
 
+    if files.get("stcommon", "").lower() != "common1.cns":
+        report.error("vanta.def: нет stcommon = common1.cns — удары, блок и нокдаун не загрузятся")
+
     info = sections.get("info", {})
     for key in ("name", "mugenversion", "author"):
         if key not in info:
@@ -171,6 +194,21 @@ def check_character(report: Report) -> None:
     st = parse_states(st_text)
     if not st:
         report.error("vanta.def: [Files] st не указывает на файл с состояниями — персонаж будет неподвижен")
+
+    own_states = set(st) | set(cns) | set(cmd)
+    for number in sorted(own_states & COMMON_ONLY_STATES):
+        report.error(f"Statedef {number}: этот номер принадлежит common1.cns, "
+                     f"перекрывать его нельзя (персонаж застревает после удара)")
+    for number in (10, 12, 50, 51, 52):
+        if number not in st:
+            report.error(f"vanta.st: нет Statedef {number} — движок подставит "
+                         f"состояние из common1.cns без нашей анимации")
+    if re.search(r"(?m)^velset\s*=\s*-?[1-9]\d*\s*$", st_text):
+        report.error("vanta.st: одиночное velset = N задаёт скорость по X — персонаж будет дрейфовать")
+
+    for number in sorted(COMMON_ANIMS - set(air)):
+        report.error(f"AIR: нет анимации {number}, которую запрашивает common1.cns "
+                     f"(будет зависший кадр)")
 
     print(
         f"собрано: спрайтов {len(sff.sprites)}, анимаций {len(air)}, "

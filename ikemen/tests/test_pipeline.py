@@ -284,6 +284,76 @@ def test_stage_bounds() -> None:
           "старого файла vanta.movelist нет")
 
 
+def test_common_states() -> None:
+    """Удары, блок и нокдаун — из common1.cns, без спора за номера."""
+    print("Common-состояния: движок владеет 120-155 и 5000-5299")
+
+    char_def = (ROOT / "chars/vanta/vanta.def").read_text(encoding="utf-8").lower()
+    check("stcommon = common1.cns" in char_def, "в [Files] есть stcommon = common1.cns")
+
+    import re
+
+    st_text = (ROOT / "chars/vanta/vanta.st").read_text(encoding="utf-8")
+    own = {int(n) for n in re.findall(r"(?m)^\[Statedef (-?\d+)\]", st_text)}
+
+    forbidden = (set(range(120, 121)) | set(range(130, 133)) | {140}
+                 | set(range(150, 156)) | set(range(5000, 5300)) | {5500, 5900})
+    clash = sorted(own & forbidden)
+    check(not clash, f"персонаж не перекрывает состояния движка (найдено: {clash})")
+
+    for number in (10, 12, 50, 51, 52):
+        check(number in own, f"своё состояние {number} на месте")
+
+    air = parse_air((ROOT / "chars/vanta/vanta.air").read_text(encoding="utf-8"))
+    need = ({10, 12, 50, 51, 52} | {120, 130, 131, 140} | set(range(150, 156))
+            | {5000, 5001, 5010, 5011, 5020, 5030, 5035, 5040, 5050,
+               5070, 5071, 5080, 5081, 5100, 5101, 5110, 5120, 5150,
+               5200, 5201, 5210, 5500})
+    missing = sorted(need - set(air))
+    check(not missing, f"в AIR есть все анимации common1.cns (нет: {missing})")
+
+    check(not re.search(r"(?m)^velset\s*=\s*-?[1-9]\d*\s*$", st_text),
+          "нет одиночных velset = N (дрейф по X)")
+
+
+def test_walk_cycle() -> None:
+    """Ходьба: корпус не прыгает, ноги не перекрещиваются."""
+    print("Анимация ходьбы: ровный корпус, шагающие ноги")
+
+    from tools.art.render import joints
+
+    frames = anim_data.build_animations()[20]
+    check(len(frames) >= 6, f"кадров в цикле: {len(frames)} (нужно ≥ 6)")
+    times = {f.time for f in frames}
+    check(len(times) == 1, f"у всех кадров одинаковое время: {sorted(times)}")
+
+    roots = [f.pose.root[1] for f in frames]
+    check(max(roots) - min(roots) <= 0.5,
+          f"корпус не качается по вертикали (разброс {max(roots) - min(roots):.2f} px)")
+
+    # Базовая высота ступни — из стойки: ни в одном кадре нога не должна
+    # оказаться ниже пола (иначе персонаж «проваливается» в шаге).
+    stand = anim_data.build_animations()[0][0]
+    baseline = max(joints(stand.pose)["toe_r"][1], joints(stand.pose)["toe_l"][1])
+
+    crossed = []
+    sunk = []
+    stepped = 0
+    for i, frame in enumerate(frames):
+        j = joints(frame.pose)
+        if j["toe_r"][0] <= j["toe_l"][0]:
+            crossed.append(i)
+        for foot in ("toe_r", "toe_l"):
+            if j[foot][1] < baseline - 1.0:
+                sunk.append((i, foot))
+        if abs(j["toe_r"][1] - j["toe_l"][1]) >= 2.0:
+            stepped += 1
+    check(not crossed, f"ноги не перекрещиваются (кадры: {crossed})")
+    check(not sunk, f"ни одна нога не уходит ниже пола (кадры: {sunk})")
+    check(stepped >= len(frames) // 2,
+          f"в большинстве кадров одна нога поднята как в шаге (кадров с шагом: {stepped})")
+
+
 def main() -> int:
     for test in (
         test_sff_roundtrip,
@@ -294,6 +364,8 @@ def main() -> int:
         test_audio,
         test_build_outputs,
         test_stage_bounds,
+        test_common_states,
+        test_walk_cycle,
     ):
         test()
         print()

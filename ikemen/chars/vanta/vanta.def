@@ -21,6 +21,7 @@ localcoord = 320, 240
 [Files]
 cmd = vanta.cmd
 cns = vanta.cns
+stcommon = common1.cns   ; удары, блок, нокдаун, подъём — из data/common1.cns
 st = vanta.st
 sprite = vanta.sff
 anim = vanta.air

@@ -104,7 +104,7 @@ triggerall = statetype != A
 triggerall = stateno = 0 || stateno = 11 || stateno = 20
 triggerall = inguarddist
 trigger1 = Random < 60 + 40 * AILevel
-value = 5100
+value = 120
 
 [State -1, AI Super]
 type = ChangeState

@@ -42,35 +42,20 @@ trigger1 = var(10) = 1
 id = 9100
 
 [Statedef -2]
-; Автоблок: если игрок держит назад и враг в зоне удара.
-[State -2, Guard stand]
-type = ChangeState
-triggerall = statetype != A
-triggerall = command = "holdback"
-triggerall = inguarddist
-trigger1 = stateno = 0
-trigger2 = stateno = 20
-value = 5100
+; Самодельных состояний удара/блока здесь больше нет: их отдаём common1.cns,
+; иначе движок и персонаж спорят за одни и те же номера (5100/5110/5120),
+; и VANTA застревает, когда его бьют.
+;
+; Здесь остались только страховки арены.
 
-[State -2, Guard crouch]
-type = ChangeState
-triggerall = statetype = C
-triggerall = command = "holdback"
-triggerall = inguarddist
-trigger1 = stateno = 11
-value = 5120
-
-; --- Держим VANTA внутри арены -------------------------------------------
-; ScreenBound не даёт выйти за край экрана: игрок упирается в невидимую
-; стену, камера за ним не едет. Работает в любой стадии, не только в Null Zone.
+; Не выйти за край экрана: игрок упирается в стену, камера за ним не едет.
 [State -2, Stay inside the screen]
 type = ScreenBound
 trigger1 = 1
 value = 1
 movecamera = 0
 
-; Пол: если физика или чужой приём загнали VANTA ниже уровня пола (pos y > 0),
-; возвращаем его ровно на пол и гасим падение.
+; Антипровал: любая физика или чужой приём возвращают VANTA на пол.
 [State -2, Floor clamp]
 type = PosSet
 trigger1 = pos y > 0
@@ -82,7 +67,7 @@ trigger1 = pos y >= 0
 trigger1 = vel y > 0
 y = 0
 
-; Потолок: выше 150 пикселей над полом не пускаем — экран не уезжает.
+; Антивылет: выше 150 пикселей над полом не поднимаемся.
 [State -2, Ceiling clamp]
 type = PosSet
 trigger1 = pos y < -150
@@ -94,7 +79,21 @@ trigger1 = pos y <= -150
 trigger1 = vel y < 0
 y = 0
 
-; ------------------------------- СТОЙКА ----------------------------------
+; Звук KO теперь здесь: состояние 5900 — это инициализация раунда из
+; common1.cns, перекрывать его нельзя.
+[State -2, KO sound]
+type = PlaySnd
+trigger1 = !alive
+trigger1 = var(11) = 0
+value = S0,4
+
+[State -2, KO sound latch]
+type = VarSet
+trigger1 = !alive
+trigger1 = var(11) = 0
+v = 11
+value = 1
+
 [Statedef 0]
 type = S
 movetype = I
@@ -102,8 +101,7 @@ physics = S
 sprpriority = 0
 ctrl = 1
 anim = 0
-velset = 1
-
+velset = 0, 0
 [State 0, Walk]
 type = ChangeState
 trigger1 = command = "holdfwd"
@@ -121,6 +119,26 @@ trigger1 = command = "holdup"
 value = 40
 
 ; ------------------------------ ПРИСЕД ------------------------------------
+
+[Statedef 10]
+; Переход в присед. Номер 10 — стандартный: движок сам шлёт сюда при Ctrl=1.
+type = C
+movetype = I
+physics = C
+sprpriority = 0
+ctrl = 0
+anim = 10
+
+[State 10, Velocity]
+type = VelMul
+trigger1 = time = 0
+x = 0.75
+
+[State 10, Done]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+
 [Statedef 11]
 type = C
 movetype = I
@@ -128,14 +146,28 @@ physics = C
 sprpriority = 0
 ctrl = 1
 anim = 11
-velset = 1
-
+velset = 0, 0
 [State 11, Stand]
 type = ChangeState
 trigger1 = !command = "holddown"
 value = 0
 
 ; ------------------------------- ХОДЬБА ----------------------------------
+
+[Statedef 12]
+; Вставание из приседа — тоже стандартный номер.
+type = S
+movetype = I
+physics = S
+sprpriority = 0
+ctrl = 0
+anim = 12
+
+[State 12, Done]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
 [Statedef 20]
 type = S
 movetype = I
@@ -175,67 +207,72 @@ trigger1 = command = "holdup"
 value = 40
 
 ; ------------------------------- ПРЫЖОК ----------------------------------
+
 [Statedef 40]
+; Начало прыжка: здесь же задаём скорость, чтобы высота не зависела от того,
+; успел ли движок переключить состояние. physics = A — иначе движок гасит
+; вертикальную скорость на земле, и прыжок не начинается.
 type = S
 movetype = I
-physics = S
-sprpriority = 0
+physics = A
+sprpriority = 1
 ctrl = 0
 anim = 40
-velset = 0
+
+[State 40, Jump velocity]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(command = "holdfwd", const(velocity.jump.fwd.x), ifelse(command = "holdback", const(velocity.jump.back.x), 0))
+y = const(velocity.jump.neu.y)
 
 [State 40, Up]
 type = ChangeState
 trigger1 = AnimTime = 0
-value = 41
+value = 50
 
-[Statedef 41]
+[Statedef 50]
+; Полёт вверх. Номер 50 — стандартный «jump up»: движок ждёт именно его.
 type = A
 movetype = I
 physics = A
-sprpriority = 0
+sprpriority = 1
 ctrl = 0
 anim = 41
 
-[State 41, Velocity]
-type = VelSet
-trigger1 = time = 0
-x = ifelse(command = "holdfwd", const(velocity.jump.fwd.x), ifelse(command = "holdback", const(velocity.jump.back.x), 0))
-y = -8.2
-
-[State 41, Fall]
+[State 50, Fall]
 type = ChangeState
 trigger1 = Vel Y > 0
-value = 42
+value = 51
 
-[Statedef 42]
+[Statedef 51]
+; Полёт вниз: 51 — стандартный «jump down».
 type = A
 movetype = I
 physics = A
-sprpriority = 0
+sprpriority = 1
 ctrl = 0
 anim = 42
 
-[State 42, Land]
+[State 51, Land]
 type = ChangeState
-trigger1 = Pos Y >= 0 && Vel Y > 0
-value = 43
+trigger1 = Pos Y >= 0 && Vel Y >= 0
+value = 52
 
-[Statedef 43]
+[Statedef 52]
+; Приземление. Если не определить его сами, движок возьмёт анимацию 52 из
+; common1.cns — её у нас нет, и персонаж на пару тиков замирает в воздухе.
 type = S
 movetype = I
 physics = S
 sprpriority = 0
 ctrl = 0
 anim = 43
-velset = 1
 
-[State 43, Done]
+[State 52, Done]
 type = ChangeState
 trigger1 = AnimTime = 0
 value = 0
 
-; -------------------------- ЛЁГКИЙ УДАР РУКОЙ ----------------------------
 [Statedef 200]
 type = S
 movetype = A
@@ -290,6 +327,7 @@ value = 0
 ctrl = 1
 
 ; -------------------------- ТЯЖЁЛЫЙ УДАР РУКОЙ ---------------------------
+
 [Statedef 210]
 type = S
 movetype = A
@@ -344,6 +382,7 @@ value = 0
 ctrl = 1
 
 ; -------------------------- ЛЁГКИЙ УДАР НОГОЙ ----------------------------
+
 [Statedef 220]
 type = S
 movetype = A
@@ -398,6 +437,7 @@ value = 0
 ctrl = 1
 
 ; -------------------------- ТЯЖЁЛЫЙ УДАР НОГОЙ ---------------------------
+
 [Statedef 230]
 type = S
 movetype = A
@@ -452,6 +492,7 @@ value = 0
 ctrl = 1
 
 ; --------------------- СПЕЦПРИЁМ: КОПЬЁ ПУСТОТЫ -------------------------
+
 [Statedef 1000]
 type = S
 movetype = A
@@ -518,6 +559,7 @@ value = 0
 ctrl = 1
 
 ; ------------------------ СУПЕР: ОБНУЛЕНИЕ ПОЛЯ -------------------------
+
 [Statedef 1100]
 type = S
 movetype = A
@@ -601,207 +643,6 @@ value = 0
 ctrl = 1
 
 ; -------------------------------- БЛОК -----------------------------------
-[Statedef 5100]
-type = S
-movetype = I
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 150
-velset = 1
-
-[State 5100, Hold]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 5110
-
-[Statedef 5110]
-type = S
-movetype = I
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 150
-velset = 1
-
-[State 5110, Release]
-type = ChangeState
-trigger1 = !command = "holdback"
-value = 0
-
-[State 5110, Crouch]
-type = ChangeState
-trigger1 = command = "holddown"
-value = 5120
-
-[Statedef 5120]
-type = C
-movetype = I
-physics = C
-sprpriority = 0
-ctrl = 0
-anim = 152
-velset = 1
-
-[State 5120, Release]
-type = ChangeState
-trigger1 = !command = "holdback" && !command = "holddown"
-value = 0
-
-; --------------------------- БЛОК СОРВАЛ УДАР ----------------------------
-[Statedef 1500]
-type = S
-movetype = H
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 1500
-
-[State 1500, Release]
-type = ChangeState
-trigger1 = !command = "holdback"
-value = 0
-
-[State 1500, Back to guard]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 5110
-
-[Statedef 1510]
-type = C
-movetype = H
-physics = C
-sprpriority = 0
-ctrl = 0
-anim = 1510
-
-[State 1510, Release]
-type = ChangeState
-trigger1 = !command = "holdback" && !command = "holddown"
-value = 0
-
-[State 1510, Back to guard]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 5120
-
-; --------------------------- ПОЛУЧЕНИЕ УДАРОВ ----------------------------
-[Statedef 5000]
-type = S
-movetype = H
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 5000
-
-[State 5000, End]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
-
-[Statedef 5010]
-type = C
-movetype = H
-physics = C
-sprpriority = 0
-ctrl = 0
-anim = 5010
-
-[State 5010, End]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
-
-[Statedef 5020]
-type = A
-movetype = H
-physics = A
-sprpriority = 0
-ctrl = 0
-anim = 5020
-
-[State 5020, Fall]
-type = ChangeState
-trigger1 = Vel Y > 0
-value = 5030
-
-[Statedef 5030]
-type = A
-movetype = H
-physics = A
-sprpriority = 0
-ctrl = 0
-anim = 5030
-
-[State 5030, Land]
-type = ChangeState
-trigger1 = Pos Y >= 0 && Vel Y > 0
-value = 5035
-
-[Statedef 5035]
-type = S
-movetype = H
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 5035
-velset = 1
-
-[State 5035, End]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
-
-; --------------------------------- KO ------------------------------------
-[Statedef 5900]
-type = L
-movetype = I
-physics = N
-sprpriority = 0
-ctrl = 0
-anim = 5900
-
-[State 5900, Boom]
-type = PlaySnd
-trigger1 = time = 0
-value = S0,4
-
-; ------------------------------- ПОБЕДА ----------------------------------
-[Statedef 180]
-type = S
-movetype = I
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 120
-velset = 1
-
-; ----------------------------- ПОЯВЛЕНИЕ ---------------------------------
-[Statedef 190]
-type = S
-movetype = I
-physics = S
-sprpriority = 0
-ctrl = 0
-anim = 190
-velset = 1
-
-[State 190, Sound]
-type = PlaySnd
-trigger1 = time = 0
-value = S0,5
-
-[State 190, Done]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-
-; ============================ ИИ (WATCH/CPU) ==============================
-; Эти состояния вызывает только [Statedef -1] из vanta.cmd при AILevel > 0.
-; Живой игрок в них не попадает.
 
 [Statedef 1050]
 ; Сближение: идём к противнику, пока дистанция больше удара.
@@ -829,8 +670,7 @@ physics = S
 sprpriority = 0
 ctrl = 1
 anim = 20
-velset = 1
-
+velset = 0, 0
 [State 1051, Backstep]
 type = VelSet
 trigger1 = 1
@@ -840,3 +680,35 @@ x = -2.1
 type = ChangeState
 trigger1 = time > 14
 value = 0
+
+[Statedef 180]
+type = S
+movetype = I
+physics = S
+sprpriority = 0
+ctrl = 0
+anim = 120
+velset = 0, 0
+; ----------------------------- ПОЯВЛЕНИЕ ---------------------------------
+
+[Statedef 190]
+type = S
+movetype = I
+physics = S
+sprpriority = 0
+ctrl = 0
+anim = 190
+velset = 0, 0
+[State 190, Sound]
+type = PlaySnd
+trigger1 = time = 0
+value = S0,5
+
+[State 190, Done]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+; ============================ ИИ (WATCH/CPU) ==============================
+; Эти состояния вызывает только [Statedef -1] из vanta.cmd при AILevel > 0.
+; Живой игрок в них не попадает.
