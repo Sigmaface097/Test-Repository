@@ -22,8 +22,8 @@ def main() -> int:
 
     poses = [
         ("3/4 front", dict(elevation=6, traverse=18, recoil=0.0), 38, 20),
-        ("side", dict(elevation=4, traverse=0, recoil=0.0), 0, 6),
-        ("front", dict(elevation=4, traverse=0, recoil=0.0), -90, 8),
+        ("side", dict(elevation=4, traverse=0, recoil=0.0), -90, 6),
+        ("front", dict(elevation=4, traverse=0, recoil=0.0), 0, 8),
         ("top 3/4", dict(elevation=10, traverse=-25, recoil=0.0), 210, 42),
     ]
 
