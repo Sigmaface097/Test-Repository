@@ -1,0 +1,71 @@
+; =========================================================================
+;  VANTA — "Null Vector"
+;  КОНСТАНТЫ персонажа ([Data]/[Size]/[Velocity]/[Movement]).
+;  Состояния лежат отдельно — в vanta.st (движок читает их только из st*).
+; =========================================================================
+
+; ------------------------------- КОНСТАНТЫ --------------------------------
+[Data]
+life = 1000
+power = 3000
+attack = 105
+defence = 100
+fall.defence_up = 50
+liedown.time = 45
+airjuggle = 15
+sparkno = 0
+guard.sparkno = 0
+KO.echo = 0
+volume = 0
+IntPersistIndex = 60
+FloatPersistIndex = 40
+
+[Size]
+xscale = 1
+yscale = 1
+ground.back = 14
+ground.front = 15
+air.back = 12
+air.front = 12
+height = 58
+attack.dist = 160
+proj.attack.dist = 90
+proj.doscale = 0
+head.pos = -2, -92
+mid.pos = -2, -62
+shadowoffset = 0
+draw.offset = 0, 0
+
+[Velocity]
+walk.fwd  = 2.3, 0
+walk.back = -2.1, 0
+run.fwd   = 4.4, 0
+run.back  = -3.8, -1.8
+jump.neu  = 0, -8.2
+jump.back = -2.2
+jump.fwd  = 2.6
+runjump.back = -2.4, -8.2
+runjump.fwd  = 3.8, -8.2
+airjump.neu  = 0, -7.6
+airjump.back = -2.2
+airjump.fwd  = 2.6
+
+[Movement]
+airjump.num = 0
+airjump.height = 30
+yaccel = 0.44
+stand.friction = 0.85
+crouch.friction = 0.82
+stand.friction.threshold = 2
+crouch.friction.threshold = 0.05
+air.gethit.groundlevel = 25
+air.gethit.groundrecover.ground.threshold = -20
+air.gethit.groundrecover.groundlevel = 10
+air.gethit.airrecover.threshold = -1
+air.gethit.airrecover.yaccel = 0.35
+air.gethit.trip.groundlevel = 15
+down.bounce.offset = 0, 20
+down.bounce.yaccel = 0.4
+down.bounce.groundlevel = 12
+down.friction.threshold = 0.05
+
