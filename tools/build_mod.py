@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MOD = ROOT / "mods" / "VantaSkeleton"
 RTE = MOD / "VantaSkeleton.rte"
 LAYOUT = json.loads((ROOT / "tools" / "parts_layout.json").read_text(encoding="utf-8"))
+CONFIG = json.loads((ROOT / "tools" / "mod_config.json").read_text(encoding="utf-8"))
 
 MODULE = "VantaSkeleton.rte"
 
@@ -39,6 +40,7 @@ def num(x):
 
 # --------------------------------------------------------------------------
 def index_ini() -> str:
+    ver = CONFIG["supported_game_version"]
     return f"""///////////////////////////////////////////////////////////////////////
 // Vanta Skeleton — модуль для Cortex Command Community Project
 // Сгенерировано tools/build_mod.py
@@ -46,6 +48,10 @@ def index_ini() -> str:
 
 DataModule
 \tModuleName = Vanta Skeleton
+\tAuthor = {CONFIG['author']}
+\tVersion = {CONFIG['version']}
+\tSupportedGameVersion = {ver}
+\tIgnoreMissingItems = 0
 \tDescription = Чёрный Скелет с косой: тяжёлый юнит-жнец с рогатым черепом, светящейся глазницей и голосом из преисподней.
 \tIconFile = ContentFile
 \t\tFilePath = {MODULE}/ModuleIcon.png

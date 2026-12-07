@@ -55,8 +55,35 @@
    коса — в **Weapons → Melee**, фонарь — в **Weapons → Heavy**.
    Готовый набор — загрузка **Reaper Squad**.
 
-> Мод собран под CCCP v6.2.2/nightly. На старом Cortex Command 1.x он не заработает
+> Мод собран под CCCP v6.2.x. На старом Cortex Command 1.x он не заработает
 > (там нет Lua-биндингов и части ключей).
+>
+> Версия игры прописана в `Index.ini` полем `SupportedGameVersion`. Если у тебя
+> другая ветка CCCP (например ночная сборка 7.0), поменяй её одной командой —
+> `python3 tools/set_game_version.py 7.0` — или вручную строку в `Index.ini`.
+> Версию видно в главном меню игры внизу и в первой строке `Log.txt`.
+
+### Если игра падает при включении мода
+
+Самая частая причина — версия движка. В CCCP мод обязан объявить, под какую версию
+он собран, иначе `DataModule::CheckSupportedGameVersion` падает с
+`EXCEPTION_ACCESS_VIOLATION` в момент загрузки модуля (в стеке видно
+`Semver200_comparator::compare` и `PresetMan.cpp`). Это поле у нас есть
+(`SupportedGameVersion`), но движок требует совпадения **major** и чтобы
+**minor мода был не больше minor игры**:
+
+| Версия игры | Что писать в `SupportedGameVersion` |
+|---|---|
+| 6.2.x (стабильная) | `6.2` |
+| 6.3.x / 6.4.x (старые ночные) | `6.2` подойдёт, мажор тот же |
+| 7.0.x (ночные 2024+) | `7.0` |
+
+Если версия не совпала, игра не упадёт, но покажет окно «мод собран под другую
+версию» — жми **Ignore**, мод загрузится; чтобы окна не было, поставь точную версию.
+
+Дальше по порядку: мод включён в Mod Manager и игра перезапущена; скрипт `Scythe.lua`
+лежит рядом с `Devices.ini` (без него коса не умеет расчленять); в логе нет строк
+`Could not understand Preset type` или `Couldn't parse the supported game version`.
 
 ## Структура
 
@@ -78,6 +105,8 @@ tools/
   art_parts.py           — спрайты частей + раскладка суставов (JSON) + сборка-превью
   audio_skeleton.py      — синтез звуков и голоса
   build_mod.py           — сборка INI из раскладки
+  mod_config.json        — версия игры и автор, которые попадают в Index.ini
+  set_game_version.py    — сменить SupportedGameVersion и пересобрать Index.ini
   validate_mod.py        — проверка мода без игры
 ```
 
@@ -87,6 +116,7 @@ tools/
 python3 tools/art_parts.py       # спрайты + tools/parts_layout.json
 python3 tools/audio_skeleton.py  # звуки
 python3 tools/build_mod.py       # INI + копирование Lua
+python3 tools/art_skeleton.py    # промо-превью поз
 python3 tools/validate_mod.py    # проверки
 ```
 

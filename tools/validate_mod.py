@@ -154,6 +154,32 @@ def collect(root):
     return presets, copy_lines, files, scripts, frames
 
 
+SEMVER = re.compile(r"^(\d+)\.(\d+)(\.(\d+))?$")
+
+
+def check_module_header(ini_files) -> list[str]:
+    """Index.ini мод-модуля обязан содержать SupportedGameVersion в формате 6.2.
+
+    Без него CCCP падает в CheckSupportedGameVersion (Semver200_comparator),
+    а версия с пре-релизом/сборкой ломает проверку в самом движке.
+    """
+    out: list[str] = []
+    index = next((f for f in ini_files if f.name == "Index.ini"), None)
+    if index is None:
+        return ["нет Index.ini"]
+    text = index.read_text(encoding="utf-8")
+    m = re.search(r"^\s*SupportedGameVersion\s*=\s*(\S+)\s*$", text, re.MULTILINE)
+    if not m:
+        return ["Index.ini: нет SupportedGameVersion — CCCP упадёт при загрузке модуля"]
+    value = m.group(1)
+    if not SEMVER.match(value):
+        out.append(f"Index.ini: SupportedGameVersion = {value} — нужен вид 6.2 или 6.2.2, "
+                   "без суффиксов вроде -rc1/+build")
+    if "ModuleName" not in text:
+        out.append("Index.ini: нет ModuleName")
+    return out
+
+
 def main() -> int:
     problems: list[str] = []
     notes: list[str] = []
@@ -162,6 +188,8 @@ def main() -> int:
     if not ini_files:
         print("нет INI-файлов — сначала запусти tools/build_mod.py")
         return 1
+
+    problems += check_module_header(ini_files)
 
     all_presets = {}
     per_type = {}
