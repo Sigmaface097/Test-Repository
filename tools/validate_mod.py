@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -154,7 +155,7 @@ def collect(root):
     return presets, copy_lines, files, scripts, frames
 
 
-SEMVER = re.compile(r"^(\d+)\.(\d+)(\.(\d+))?$")
+SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 
 def check_module_header(ini_files) -> list[str]:
@@ -173,11 +174,66 @@ def check_module_header(ini_files) -> list[str]:
         return ["Index.ini: нет SupportedGameVersion — CCCP упадёт при загрузке модуля"]
     value = m.group(1)
     if not SEMVER.match(value):
-        out.append(f"Index.ini: SupportedGameVersion = {value} — нужен вид 6.2 или 6.2.2, "
-                   "без суффиксов вроде -rc1/+build")
+        out.append(f"Index.ini: SupportedGameVersion = {value} — нужно три числа (6.2.2), "
+                   "без суффиксов вроде -rc1/+build; парсер CCCP иначе падает")
     if "ModuleName" not in text:
         out.append("Index.ini: нет ModuleName")
     return out
+
+
+SCHEMA_PATH = ROOT / "tools" / "engine_schema.json"
+NON_PROPERTY = {
+    "PresetName", "CopyOf", "FilePath", "IncludeFile", "AddMaterial", "ScriptPath",
+    "AddToGroup", "AddCargoItem", "AddEmission", "AddGib", "AddSegment", "AddRound",
+    "AddDevice", "AddEffect", "AddAmmo", "AddSound", "AddSoundSet", "AddAttack",
+    "AddBuyable", "AddRequirement", "AddEmitter",
+}
+
+
+def load_schema():
+    if not SCHEMA_PATH.exists():
+        return None, None
+    data = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return ({k: set(v) for k, v in data["props"].items()}, data["parents"])
+
+
+def schema_check(root, schema, fname) -> list[str]:
+    """Проверить, что каждое свойство известно движку для своего класса.
+
+    Класс блока движок берёт из значения: `AddActor = AHuman`, `Atom = Atom`,
+    `Particle = MOPixel`. Значения вида `CopyOf = Человек` — не класс, свойства
+    наследуют класс пресета. Ловит опечатки и ключи от старых версий CC
+    (например `JointStrength` вместо `Strength`, `TravelSpeed` вместо
+    `NormalTravelSpeed`), на которых движок делает abort.
+    """
+    if not schema:
+        return []
+    props, parents = schema
+
+    def allowed(cls: str) -> set[str]:
+        out: set[str] = set()
+        seen = set()
+        while cls and cls not in seen:
+            seen.add(cls)
+            out |= props.get(cls, set())
+            cls = parents.get(cls)
+        return out
+
+    problems: list[str] = []
+
+    def walk(node, cls, depth=0):
+        for ch in node.children:
+            value = (ch.value or "").strip()
+            new_cls = value if value in props else cls
+            is_container = ch.key.startswith("Add")
+            if cls and not is_container and ch.key not in NON_PROPERTY:
+                if ch.key not in allowed(cls):
+                    problems.append(
+                        f"{fname}:{ch.line}: у класса {cls} нет свойства «{ch.key}»")
+            walk(ch, new_cls, depth + 1)
+
+    walk(root, None)
+    return problems
 
 
 def main() -> int:
@@ -190,6 +246,9 @@ def main() -> int:
         return 1
 
     problems += check_module_header(ini_files)
+    schema = load_schema()
+    if schema[0] is None:
+        notes.append("нет tools/engine_schema.json — свойства движка не проверены")
 
     all_presets = {}
     per_type = {}
@@ -198,6 +257,7 @@ def main() -> int:
         root, errs = parse_ini(text, f.name)
         problems += errs
         presets, copies, files, scripts, frames = collect(root)
+        problems += schema_check(root, schema, f.name)
 
         for name, (ptype, node, _) in presets.items():
             if name in all_presets:

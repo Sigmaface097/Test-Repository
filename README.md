@@ -60,30 +60,45 @@
 >
 > Версия игры прописана в `Index.ini` полем `SupportedGameVersion`. Если у тебя
 > другая ветка CCCP (например ночная сборка 7.0), поменяй её одной командой —
-> `python3 tools/set_game_version.py 7.0` — или вручную строку в `Index.ini`.
+> `python3 tools/set_game_version.py 7.0.0` — или вручную строку в `Index.ini`.
 > Версию видно в главном меню игры внизу и в первой строке `Log.txt`.
 
 ### Если игра падает при включении мода
 
-Самая частая причина — версия движка. В CCCP мод обязан объявить, под какую версию
-он собран, иначе `DataModule::CheckSupportedGameVersion` падает с
-`EXCEPTION_ACCESS_VIOLATION` в момент загрузки модуля (в стеке видно
-`Semver200_comparator::compare` и `PresetMan.cpp`). Это поле у нас есть
-(`SupportedGameVersion`), но движок требует совпадения **major** и чтобы
-**minor мода был не больше minor игры**:
+Две самые частые причины — версия движка и опечатка в имени свойства. Обе уже
+учтены, но вот что нужно знать, если правишь INI руками.
+
+**1. Версия игры.** В CCCP мод обязан объявить, под какую версию он собран
+(`SupportedGameVersion` в `Index.ini`), иначе `DataModule::CheckSupportedGameVersion`
+падает с `EXCEPTION_ACCESS_VIOLATION` ещё до загрузки пресетов. Кроме того, парсер
+`Semver200` требует **три числа**: `6.2` — это ошибка
+«Couldn't parse the supported game version», а `6.2.0` и `6.2.2` — нормально.
 
 | Версия игры | Что писать в `SupportedGameVersion` |
 |---|---|
-| 6.2.x (стабильная) | `6.2` |
-| 6.3.x / 6.4.x (старые ночные) | `6.2` подойдёт, мажор тот же |
-| 7.0.x (ночные 2024+) | `7.0` |
+| 6.2.2 (стабильная) | `6.2.2` (в моде так и стоит) |
+| 6.2.x другая заплатка | `6.2.0` — патч движок прощает |
+| 6.3.x / 6.4.x (старые ночные) | `6.2.0`, если мажор тот же |
+| 7.0.x (ночные 2024+) | `7.0.0` |
 
-Если версия не совпала, игра не упадёт, но покажет окно «мод собран под другую
-версию» — жми **Ignore**, мод загрузится; чтобы окна не было, поставь точную версию.
+Правится одной командой: `python3 tools/set_game_version.py 7.0.0`.
+Если версия не совпала, игра не упадёт: покажет окно «мод собран под другую
+версию», жми **Ignore** — мод загрузится.
 
-Дальше по порядку: мод включён в Mod Manager и игра перезапущена; скрипт `Scythe.lua`
-лежит рядом с `Devices.ini` (без него коса не умеет расчленять); в логе нет строк
-`Could not understand Preset type` или `Couldn't parse the supported game version`.
+**2. Имя свойства.** Движок делает abort на любом ключе, которого нет у класса
+пресета (`Reader::ReportError` → `RTEError::AbortFunc`). В CCCP часть имён
+переименована и держит старые только как алиасы: `JointStrength` → `Strength`,
+`JointStiffness` → `Stiffness`, `TravelSpeed` → `Slow/Normal/FastTravelSpeed`,
+`CollideWithTerrain` → `IgnoreTerrain` (у эффектов) или
+`CollidesWithTerrainWhileAttached` (у аттачей), `Capacity` → `RoundCount`,
+а `ShellScale`/`RunLimbPath` не существуют вовсе. Все наши INI сверены с
+исходниками v6.2.2, `tools/validate_mod.py` проверяет это по
+`tools/engine_schema.json`.
+
+Ещё по мелочи: спрайты в CC — 8-битные PNG в палитре игры, где индекс 0
+(маджента) означает прозрачность; RGBA-картинки движок перекрашивает «на глаз»,
+и прозрачный фон становится чёрным. Поэтому всё, что пишет `tools/art_parts.py`,
+проходит через `tools/cc_palette.py`.
 
 ## Структура
 
@@ -107,6 +122,9 @@ tools/
   build_mod.py           — сборка INI из раскладки
   mod_config.json        — версия игры и автор, которые попадают в Index.ini
   set_game_version.py    — сменить SupportedGameVersion и пересобрать Index.ini
+  cc_palette.py          — запись спрайтов 8-битным PNG в палитре CC
+  cc_palette.json        — палитра CC (256 цветов), нужна для формата спрайтов
+  engine_schema.json     — свойства INI из исходников CCCP v6.2.2, для проверки
   validate_mod.py        — проверка мода без игры
 ```
 
@@ -147,6 +165,10 @@ python3 tools/validate_mod.py    # проверки
   `Pistol.ini`, `Sounds.ini`, `Materials.ini`, `Actors/Shared.ini`).
 - `FrameCount` совпадает с шириной полосы кадров у наших спрайтов.
 - Имена пресетов уникальны внутри модуля.
+- Каждое свойство INI существует у своего класса в движке: ключи сверяются со
+  списком `MatchProperty`/`MatchForwards` из исходников CCCP v6.2.2
+  (`tools/engine_schema.json`). Именно эта проверка выловила `TravelSpeed`,
+  `ShellScale`, `Capacity`, `RunLimbPath` и `BurstSound` не в том блоке.
 - Lua компилируется (`lupa`, Lua 5.4).
 - Смещения суставов не «на глаз»: их считает `art_parts.py` и печатает
   в `tools/parts_layout.json`, а `docs/preview_assembled.png` — сборка

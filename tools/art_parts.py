@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
+from cc_palette import load_cc, save_cc  # noqa: E402
+
 from art_skeleton import (  # noqa: E402
     ARMOR, ARMOR_HI, ARMOR_MID, BONE, BONE_DARK, BONE_HI, BONE_MID, CLOTH, CLOTH_HI,
     CLOTH_MID, GLOW, GLOW_HOT, OUTLINE, STEEL, STEEL_HI, VOID, WOOD, WOOD_HI,
@@ -293,8 +295,8 @@ def assemble_preview(layout: dict, path: Path) -> None:
                        ("foot_fg", "FootFG.png"), ("foot_bg", "FootBG.png"),
                        ("hand_fg", "HandFG.png"), ("hand_bg", "HandBG.png")):
         folder = OUT_ACTOR
-        parts[key] = Image.open(folder / fname).convert("RGBA")
-    parts["scythe"] = Image.open(OUT_DEV / "Scythe.png").convert("RGBA")
+        parts[key] = load_cc(folder / fname)
+    parts["scythe"] = load_cc(OUT_DEV / "Scythe.png")
 
     W, H = 420, 340
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -422,13 +424,13 @@ def main() -> int:
     layout = {}
 
     t, t_org = draw_torso()
-    t.save(OUT_ACTOR / "Torso.png")
+    save_cc(t, OUT_ACTOR / "Torso.png")
     t_ctr = _ctr(t_org, t)
     layout["torso"] = {"file": "Torso.png", "size": list(t.size), "center": list(t_ctr),
                        "sprite_offset": [0, 0]}
 
     h, h_org = draw_head()
-    h.save(OUT_ACTOR / "Head.png")
+    save_cc(h, OUT_ACTOR / "Head.png")
     h_ctr = _ctr(h_org, h)
     # шея: низ черепа, ~6 px ниже подбородка
     head_joint_canvas = (60, 74 + 22)
@@ -440,10 +442,10 @@ def main() -> int:
     }
 
     a, a_org = draw_arm()
-    a.save(OUT_ACTOR / "ArmFG.png")
+    save_cc(a, OUT_ACTOR / "ArmFG.png")
     (OUT_ACTOR / "ArmFG.png").replace(OUT_ACTOR / "ArmFG.png")
     a2 = a.transpose(Image.FLIP_LEFT_RIGHT)
-    a2.save(OUT_ACTOR / "ArmBG.png")
+    save_cc(a2, OUT_ACTOR / "ArmBG.png")
     a_ctr = _ctr(a_org, a)
     arm_joint_canvas = (40, 30)  # плечо в полотне руки
     layout["arm"] = {
@@ -457,8 +459,8 @@ def main() -> int:
     }
 
     l, l_org = draw_leg()
-    l.save(OUT_ACTOR / "LegFG.png")
-    l.transpose(Image.FLIP_LEFT_RIGHT).save(OUT_ACTOR / "LegBG.png")
+    save_cc(l, OUT_ACTOR / "LegFG.png")
+    save_cc(l.transpose(Image.FLIP_LEFT_RIGHT), OUT_ACTOR / "LegBG.png")
     l_ctr = _ctr(l_org, l)
     leg_joint_canvas = (40, 30)
     layout["leg"] = {
@@ -473,8 +475,8 @@ def main() -> int:
     }
 
     f, f_org, f_ankle = draw_foot()
-    f.save(OUT_ACTOR / "FootFG.png")
-    f.save(OUT_ACTOR / "FootBG.png")   # задняя ступня смотрит туда же — как в Base.rte
+    save_cc(f, OUT_ACTOR / "FootFG.png")
+    save_cc(f, OUT_ACTOR / "FootBG.png")   # задняя ступня смотрит туда же — как в Base.rte
     f_ctr = _ctr(f_org, f)
     layout["foot"] = {
         "size": list(f.size),
@@ -483,28 +485,28 @@ def main() -> int:
     }
 
     hd, hd_org = draw_hand()
-    hd.save(OUT_ACTOR / "HandFG.png")
-    hd.transpose(Image.FLIP_LEFT_RIGHT).save(OUT_ACTOR / "HandBG.png")
+    save_cc(hd, OUT_ACTOR / "HandFG.png")
+    save_cc(hd.transpose(Image.FLIP_LEFT_RIGHT), OUT_ACTOR / "HandBG.png")
     layout["hand"] = {"size": list(hd.size)}
 
     sc = draw_scythe()
-    sc.save(OUT_DEV / "Scythe.png")
+    save_cc(sc, OUT_DEV / "Scythe.png")
     icon = sc.resize((64, 40), Image.LANCZOS)
     canvas_icon = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     canvas_icon.paste(icon, (0, 12), icon)
-    canvas_icon.save(OUT_DEV / "ScytheIcon.png")
+    save_cc(canvas_icon, OUT_DEV / "ScytheIcon.png")
     layout["scythe"] = {"size": list(sc.size), "grip": [95, 60]}
 
     # --- вспомогательные спрайты ---
     (RTE / "Effects").mkdir(parents=True, exist_ok=True)
-    draw_soul_wisp_frames().save(RTE / "Effects" / "SoulWisp.png")
-    draw_wound().save(RTE / "Effects" / "Wound.png")
+    save_cc(draw_soul_wisp_frames(), RTE / "Effects" / "SoulWisp.png")
+    save_cc(draw_wound(), RTE / "Effects" / "Wound.png")
     lan = draw_lantern()
-    lan.save(OUT_DEV / "Lantern.png")
+    save_cc(lan, OUT_DEV / "Lantern.png")
     lic = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     lic.paste(lan.resize((28, 28), Image.LANCZOS), (2, 2), lan.resize((28, 28), Image.LANCZOS))
-    lic.save(OUT_DEV / "LanternIcon.png")
-    draw_module_icon().save(RTE / "ModuleIcon.png")
+    save_cc(lic, OUT_DEV / "LanternIcon.png")
+    save_cc(draw_module_icon(), RTE / "ModuleIcon.png")
 
     (ROOT / "tools" / "parts_layout.json").write_text(
         json.dumps(layout, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -512,8 +514,8 @@ def main() -> int:
     # контактный лист частей
     names = ["Torso.png", "Head.png", "ArmFG.png", "ArmBG.png", "LegFG.png", "LegBG.png",
              "FootFG.png", "FootBG.png", "HandFG.png"]
-    imgs = [(n, Image.open(OUT_ACTOR / n).convert("RGBA")) for n in names]
-    imgs.append(("Scythe.png", Image.open(OUT_DEV / "Scythe.png").convert("RGBA")))
+    imgs = [(n, load_cc(OUT_ACTOR / n)) for n in names]
+    imgs.append(("Scythe.png", load_cc(OUT_DEV / "Scythe.png")))
     scale = 3
     pad = 10
     cols = 5
