@@ -56,6 +56,8 @@ def hero(pose):
     lean = pose.get("lean", 0)
     crest = pose.get("crest", 1.0)
     scarf = pose.get("scarf", [(74, 66), (92, 60), (104, 66)])
+    # scarf trails BEHIND the runner (left), so it never reads as a beak
+    scarf = [(128 - x, y + 2) for (x, y) in scarf]
 
     # ---- scarf (trails behind) ----
     sx, sy = 70 + lean, 66
