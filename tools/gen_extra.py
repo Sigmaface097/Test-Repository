@@ -74,7 +74,11 @@ for i in range(3):
     f = ImageFont.load_default(size=22)
     tw = d.textlength(txt, font=f)
     d.text(((W2-tw)/2, 12), txt, font=f, fill=(24, 18, 56, 255))
-    im.resize((W2, H2), Image.LANCZOS).save(f"{D}/chars/shout/shout{i+1}.png")
+    # Sprites are drawn facing right and the engine mirrors them for a
+    # left-facing entity, so store the bubble pre-mirrored: otherwise the text
+    # and the tail come out flipped in game.
+    im.resize((W2, H2), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT).save(
+        f"{D}/chars/shout/shout{i+1}.png")
 
 # ---------- dusk panels for boss stage ----------
 for i, src in enumerate(["p1", "p3", "p6", "p2"]):

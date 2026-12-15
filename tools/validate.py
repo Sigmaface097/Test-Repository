@@ -28,6 +28,11 @@ for rel in sorted(_rel):
         i = png_info(rel)
         if not i: E(f"[png] not a png: {rel}"); continue
         w, h, bd, ct = i
+        # HUD font is the one deliberate truecolour asset: text goes through the
+        # PIXEL_32 draw path where a paletted sprite has no palette (SIGSEGV).
+        if rel.endswith("sprites/font.png"):
+            if ct != 2: E(f"[png] {rel}: color type {ct} (font must stay RGB/type 2)")
+            continue
         if bd != 8: E(f"[png] {rel}: bit depth {bd} (need 8)")
         if ct not in (0, 3): E(f"[png] {rel}: color type {ct} (need 0/3)")
     if rel.endswith(".wav"):

@@ -1,7 +1,14 @@
 from PIL import Image
 import sys, os, glob
 
+# Font must stay true-colour (RGB). The engine draws text with the PIXEL_32
+# path and a paletted font ends up with a NULL palette -> SIGSEGV inside
+# putsprite_x8p32() the first time a letter is drawn.
+NO_CONVERT = ("sprites/font.png",)
+
 def convert(path):
+    if path.replace("\\", "/").endswith(NO_CONVERT):
+        return "kept"
     im = Image.open(path)
     if im.mode == "P" and im.info.get("transparency") == 0:
         return "kept"

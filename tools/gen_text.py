@@ -2,6 +2,8 @@ import os
 D = "/tmp/g2/mod/data"
 def w(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # The engine's sample loader only decodes WAV; every reference must be .wav
+    text = text.replace(".ogg", ".wav")
     open(path, "w", newline="\n").write(text)
 
 T = "\t"
@@ -9,9 +11,9 @@ def line(*a): return T.join(str(x) for x in a)
 
 # ---------------- VOLT ----------------
 v = []
-v += [line("name","Volt"), line("type","player"), line("health","160"), line("mp","100"),
+v += [line("name","Volt"), line("type","player"), line("health","220"), line("mp","100"),
       line("speed","14"), line("jumpheight","7"), line("jumpspeed","12"),
-      line("grabdistance","45"), line("atchain","1 1 2 2 1"), line("gfxshadow","1"),
+      line("grabdistance","45"), line("atchain","1 1 2 2 1"), line("gfxshadow","0"),
       line("icon","data/chars/volt/icon.png"), line("diesound","data/sounds/hurt.ogg"), ""]
 S = "data/chars/volt/"
 def anim(name, frames, delay=8, loop=None, off="64 120", bbox=None, extra=None):
@@ -33,11 +35,10 @@ def fr(n, cmd=None): return {"n": n, "cmd": cmd or []}
 v += anim("idle", [fr("idle1.png"), fr("idle2.png"), fr("idle3.png")], delay=10, loop=1, bbox="42 26 44 94")
 v += anim("walk", [fr("run1.png"), fr("run2.png"), fr("run3.png"), fr("run4.png")], delay=6, loop=1, bbox="42 26 44 94")
 v += anim("run", [fr("run1.png"), fr("run2.png"), fr("run3.png"), fr("run4.png")], delay=4, loop=1, bbox="42 26 44 94")
-v += anim("jump", [fr("jump.png", ["sound\tdata/sounds/jump.ogg"]), fr("jump.png")], delay=12, bbox="42 26 44 94")
-v += anim("jumpmove", [fr("jump.png"), fr("jump.png")], delay=12, bbox="42 26 44 94")
+v += anim("jump", [fr("jump.png", ["sound\tdata/sounds/jump.ogg"])], delay=12, bbox="42 26 44 94")
 v += anim("jumpattack", [fr("jumpatk.png", ["attack\t92 54 34 30 9 2"]), fr("jump.png", ["attack\t0 0 0 0 0"])], delay=8, bbox="42 26 44 94")
 v += anim("attack1", [fr("atk1a.png", ["sound\tdata/sounds/spin.ogg"]),
-                      fr("atk1b.png", ["attack\t86 52 38 32 10 2"]),
+                      fr("atk1b.png", ["attack\t40 46 66 38 14 1"]),
                       fr("atk1a.png", ["attack\t0 0 0 0 0"])], delay=6, bbox="42 26 44 94")
 v += anim("attack2", [fr("atk2a.png", ["sound\tdata/sounds/spin.ogg"]),
                       fr("atk2b.png", ["attack\t84 58 36 34 13 3"]),
@@ -78,17 +79,17 @@ def F(n, cmd=None, delay=None):
     if delay: d["delay"] = delay
     return d
 
-def std_anims(off, bbox, atkbox, atk2box=None, atk_sound=None, hp_sound=None, walk_frames=None, atkp=None):
+def std_anims(off, bbox, atkbox, atk2box=None, atk_sound=None, hp_sound=None, walk_frames=None, atkp=None, atk_delays=(7, 7, 11)):
     walk_frames = walk_frames or ["walk1.png", "walk2.png", "walk3.png", "walk4.png"]
     a = []
     a.append({"name": "idle", "loop": 1, "delay": 9, "off": off, "bbox": bbox,
               "frames": [F("idle1.png"), F("idle2.png")]})
     a.append({"name": "walk", "loop": 1, "delay": 7, "off": off, "bbox": bbox,
               "frames": [F(f) for f in walk_frames]})
-    a.append({"name": "attack1", "delay": 7, "off": off, "bbox": bbox,
+    a.append({"name": "attack1", "delay": atk_delays[0], "off": off, "bbox": bbox,
               "frames": [F("atk1.png", ["sound\t" + (atk_sound or "data/sounds/spin.ogg")]),
-                         F("atk2.png", ["attack\t" + atkbox], delay=7),
-                         F("idle1.png", ["attack\t0 0 0 0 0"], delay=11)]})
+                         F("atk2.png", ["attack\t" + atkbox], delay=atk_delays[1]),
+                         F("idle1.png", ["attack\t0 0 0 0 0"], delay=atk_delays[2])]})
     a.append({"name": "pain", "delay": 9, "off": off, "bbox": bbox,
               "frames": [F("pain.png", ["sound\t" + (hp_sound or "data/sounds/hit.ogg")])]})
     a.append({"name": "fall", "delay": 11, "off": off, "bbox": bbox,
@@ -100,27 +101,27 @@ def std_anims(off, bbox, atkbox, atk2box=None, atk_sound=None, hp_sound=None, wa
     return a
 
 enemy("Buzz", "buzz", "enemy", "52 88", [
-    line("subtype", "chase"), line("health", "30"), line("speed", "9"), line("aggression", "4"),
-    line("gfxshadow", "1"), line("score", "200"), line("diesound", "data/sounds/pop.ogg"),
+    line("subtype", "chase"), line("health", "20"), line("speed", "11"), line("aggression", "4"),
+    line("gfxshadow", "0"), line("score", "200"), line("diesound", "data/sounds/pop.ogg"),
     line("icon", "data/chars/buzz/icon.png"), line("offscreenkill", "240"),
-], std_anims("52 88", "24 16 56 72", "80 40 40 34 7 2", atk_sound="data/sounds/spin.ogg"))
+], std_anims("52 88", "24 16 56 72", "40 40 44 34 4 0", atk_sound="data/sounds/spin.ogg", atk_delays=(7, 10, 18)))
 
 enemy("Crab", "crab", "enemy", "52 88", [
-    line("subtype", "chase"), line("health", "60"), line("speed", "6"), line("aggression", "3"),
-    line("gfxshadow", "1"), line("score", "300"), line("diesound", "data/sounds/pop.ogg"),
+    line("subtype", "chase"), line("health", "40"), line("speed", "6"), line("aggression", "3"),
+    line("gfxshadow", "0"), line("score", "300"), line("diesound", "data/sounds/pop.ogg"),
     line("icon", "data/chars/crab/icon.png"), line("offscreenkill", "240"),
-], std_anims("52 88", "22 24 60 64", "78 46 40 34 12 3", atk_sound="data/sounds/hit2.ogg", hp_sound="data/sounds/hit2.ogg"))
+], std_anims("52 88", "22 24 60 64", "40 46 60 34 8 0", atk_sound="data/sounds/hit2.ogg", hp_sound="data/sounds/hit2.ogg"))
 
 enemy("King", "king", "enemy", "52 88", [
-    line("subtype", "chase"), line("health", "240"), line("speed", "7"), line("aggression", "5"),
-    line("gfxshadow", "1"), line("score", "2000"), line("diesound", "data/sounds/pop.ogg"),
+    line("subtype", "chase"), line("health", "180"), line("speed", "7"), line("aggression", "5"),
+    line("gfxshadow", "0"), line("score", "2000"), line("diesound", "data/sounds/pop.ogg"),
     line("icon", "data/chars/king/icon.png"), line("offscreenkill", "240"),
-], std_anims("52 88", "20 20 64 68", "76 40 46 40 20 4", atk_sound="data/sounds/hit2.ogg", hp_sound="data/sounds/hit2.ogg"))
+], std_anims("52 88", "20 20 64 68", "40 40 66 40 12 0", atk_sound="data/sounds/hit2.ogg", hp_sound="data/sounds/hit2.ogg"))
 
 # ---------------- ring pickup ----------------
 w(f"{D}/chars/ring/ring.txt", "\n".join([
     line("name", "Ring"), line("type", "item"), line("subtype", "touch"),
-    line("health", "1"), line("score", "50"), line("gfxshadow", "1"),
+    line("health", "1"), line("score", "50"), line("gfxshadow", "0"),
     line("icon", "data/chars/ring/icon.png"), "",
     line("anim", "idle"), line("\tloop", "1"), line("\tdelay", "5"),
     line("\toffset", "20 30"), line("\tbbox", "10 10 20 20"),
@@ -181,7 +182,11 @@ level("zone2.txt", "data/music/boss", [f"data/bgs/d{i}.png" for i in range(1,5)]
 w(f"{D}/levels.txt", "\n".join([
     "# VOLT - Speed Zone", line("set", "Volt - Speed Zone"), "",
     line("file", "data/levels/zone1.txt"),
-    line("file", "data/levels/zone2.txt"), "",
+    line("file", "data/levels/zone2.txt"),
+    # `end` marks the previous entry as "game over on completion" (gonext = 2):
+    # after Act 2 the engine goes to the hall of fame instead of looping back
+    # to Act 1 through the level list.
+    line("end"), "",
 ]))
 
 w(f"{D}/models.txt", "\n".join([

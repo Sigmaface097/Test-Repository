@@ -17,7 +17,9 @@ def build(name, title, music, panels, order, groups, extra_head=""):
         for (model, x, z) in ents:
             b += [line("spawn", model), line("coords", x, z), line("at", pos)]
         b.append("")
-    b += [line("wait"), line("at", 9999), ""]
+    # No trailing "wait at 9999": such a spawn point is only consumed when
+    # level->pos crawls up to 9999, which happens *after* the camera hits the
+    # end of the stage - the level would never hand over to the next act.
     open(f"{D}/levels/{name}", "w", newline="\n").write("\n".join(b))
 
 def R(x, z): return ("Ring", x, z)
@@ -25,31 +27,34 @@ def B(x, z): return ("Buzz", x, z)
 def C(x, z): return ("Crab", x, z)
 def K(x, z): return ("King", x, z)
 
+# NOTE on coordinates: in BoR level files `coords x z` are SCREEN relative,
+# i.e. the entity appears at world x = camera_position + x. Everything below
+# stays inside 95..290 so each wave spawns inside the visible 320px screen.
 z1 = [
     (4,    [("Shout", 150, 150)]),
-    (60,   [R(150,190), R(190,180), R(230,200)]),
-    (430,  [B(300,185), B(340,205), B(380,175)]),
-    (470,  None),
-    (800,  [C(330,190), B(280,175), B(360,205), R(220,195)]),
-    (840,  None),
-    (1180, [C(300,185), C(350,200), B(260,180), B(320,210)]),
-    (1220, None),
-    (1520, [R(230,190), R(260,200)]),
-    (1620, [K(330,195)]),
-    (1660, None),
+    (40,   [R(130,190), R(190,180), R(250,200)]),
+    (300,  [B(150,185), B(215,205), B(275,172)]),
+    (320,  None),
+    (700,  [C(200,192), B(140,172), B(260,205), R(95,196)]),
+    (740,  None),
+    (1100, [C(200,192), B(130,176), B(280,212)]),
+    (1140, None),
+    (1500, [R(180,190), R(240,200)]),
+    (1560, [K(240,196)]),
+    (1600, None),
 ]
 build("zone1.txt", "VOLT - SPEED ZONE / ACT 1", "data/music/stage",
       [f"data/bgs/p{i}.png" for i in range(1,7)], "abcdef", z1)
 
 z2 = [
     (4,    [("Shout", 150, 150)]),
-    (60,   [R(160,190), R(200,180)]),
-    (330,  [K(320,190), B(270,175), B(330,205)]),
-    (370,  None),
-    (650,  [K(330,185), C(280,200), B(300,170), R(220,195)]),
-    (690,  None),
-    (950,  [K(320,190), K(300,180), C(260,200)]),
-    (990,  None),
+    (40,   [R(140,190), R(210,180)]),
+    (300,  [K(210,190), B(140,172), B(280,206)]),
+    (340,  None),
+    (620,  [K(230,186), C(160,202), R(110,196)]),
+    (660,  None),
+    (900,  [K(200,190), K(260,180)]),
+    (960,  None),
 ]
 build("zone2.txt", "VOLT - SPEED ZONE / ACT 2 - IRON HORDE", "data/music/boss",
       [f"data/bgs/d{i}.png" for i in range(1,5)], "abcd", z2)
